@@ -19,7 +19,7 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 ## Prerequisites
 - Las iteraciones 1 y 2 están construidas, verificadas y commiteadas: `patrimony.test.js` y `backup.test.js` terminan con código 0, y en el Mac `node tests/finance/reconcile.mjs --section patrimony` termina con `0 FAIL`.
 - Existen `private/finanzas-import.json` y `private/finanzas-expected.json` (iteración 2), solo en el Mac.
-- Contexto de `journal.html` que se usa aquí (ya existe): el bloque FINANCE-CALC (`finMonthKey`, `finPrevMonthKey`, `finHasBreakdown`, `finMonthTotals`, `finPatrimony`, `finIncrement`, `finDataMonths`, `finCents`, `FIN_GROUPS`, `parseMoneyInput`, `finSanitize`), `finance`, `finMutate(mutator)`, `renderFinance()`, `switchFinanceTab(tab)`, `renderPatrimony()`, `fmtEur`, `fmtEurSigned`, `fmtPctFin`, `finMonthLabel(key, inSentence)`, `masked()`, `escapeHtml()`, `i18n()`, `MONTH_NAMES_SHORT`, `mainTab`, `CAPITAL_EVENT_TRASH_SVG` (icono de papelera), y las clases `.modal-overlay`, `.modal`, `.modal-header`, `.modal-body`, `.modal-footer`, `.form-input`, `.form-select`, `.row-action-btn.danger`, `.panel-card`, `.panel-title`, `.fin-table`, `.fin-toolbar`, `.fin-empty`, `.fin-edit-error`.
+- Contexto de `nummo.html` que se usa aquí (ya existe): el bloque FINANCE-CALC (`finMonthKey`, `finPrevMonthKey`, `finHasBreakdown`, `finMonthTotals`, `finPatrimony`, `finIncrement`, `finDataMonths`, `finCents`, `FIN_GROUPS`, `parseMoneyInput`, `finSanitize`), `finance`, `finMutate(mutator)`, `renderFinance()`, `switchFinanceTab(tab)`, `renderPatrimony()`, `fmtEur`, `fmtEurSigned`, `fmtPctFin`, `finMonthLabel(key, inSentence)`, `masked()`, `escapeHtml()`, `i18n()`, `MONTH_NAMES_SHORT`, `mainTab`, `CAPITAL_EVENT_TRASH_SVG` (icono de papelera), y las clases `.modal-overlay`, `.modal`, `.modal-header`, `.modal-body`, `.modal-footer`, `.form-input`, `.form-select`, `.row-action-btn.danger`, `.panel-card`, `.panel-title`, `.fin-table`, `.fin-toolbar`, `.fin-empty`, `.fin-edit-error`.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin servidor ni endpoints).
 
 ## Steps
@@ -28,13 +28,13 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/finance/reconcile.mjs --section patrimony
 ```
-Donde haya Chromium: `patrimony.test.js`, `backup.test.js` y las tres suites de `tests/capital-history/`. Esperado: `journal.html` sin cambios, `JS SYNTAX OK`, `0 FAIL` y todo con código 0. Si algo falla, **para**.
+Donde haya Chromium: `patrimony.test.js`, `backup.test.js` y las tres suites de `tests/capital-history/`. Esperado: `nummo.html` sin cambios, `JS SYNTAX OK`, `0 FAIL` y todo con código 0. Si algo falla, **para**.
 
 ### Step 2 — Funciones puras nuevas [AUTHOR]
-En `journal.html`, dentro del bloque FINANCE-CALC, justo **antes** de `// ═══ FINANCE-CALC-END ═══`, añade:
+En `nummo.html`, dentro del bloque FINANCE-CALC, justo **antes** de `// ═══ FINANCE-CALC-END ═══`, añade:
 ```js
 // Serie de evolución: un punto por mes con datos (con desglose o con total), en orden.
 function finEvolutionSeries(fin) { return finDataMonths(fin).map(key => ({ key, patrimony: finPatrimony(fin, key) })); }
@@ -192,7 +192,7 @@ Y cambia el texto de `fin_empty` (iteración 1) en los dos idiomas:
 (`fin_total` es igual en los dos idiomas a propósito.)
 
 ### Step 6 — Gráfico de líneas, Evolución e Inversiones [AUTHOR]
-En `journal.html`, justo **antes** de `function refreshApp() {` (después del bloque `// ═══ FINANZAS · interfaz ═══` de la iteración 1), añade:
+En `nummo.html`, justo **antes** de `function refreshApp() {` (después del bloque `// ═══ FINANZAS · interfaz ═══` de la iteración 1), añade:
 ```js
 // ─── Gráfico de líneas de Finanzas (mismo estilo que la curva de equidad) ───
 // points: [{ label, value|null }]. Los null cortan la línea (no se dibujan como 0). target: línea discontinua opcional.

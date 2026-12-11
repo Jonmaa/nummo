@@ -18,7 +18,7 @@ Los textos nuevos de esta iteración van solo en `I18N.es`; no existe `I18N.en`.
 
 ## Prerequisites
 - Las iteraciones 0 a 5 están construidas, verificadas y commiteadas: las suites `tests/capital-history/*`, `tests/app/spanish.test.js` y `tests/finance/*` en verde.
-- Contexto de `journal.html` que se usa aquí (ya existe): `.header`, `.header-meta`, `.container`, `.tab-nav`, `.tab-btn`, `.dashboard-grid`, `.stat-group`, `.stat-card`, `.stat-value`, `.cal-grid`, `.form-grid`, `.modal-overlay`, `.modal`, `.lightbox`, `switchTab()`, `closeAddModal()`, `closeNotesModal()`, `closeCapitalModal()`, `closeCapitalUpdateModal()`, `closeLightbox()`, `sanitizeCapitalEvents(list)`, `i18n(key, vars)`; y, de la Fase 2: `.main-nav`, `.fin-tab-nav`, `.fin-tab-btn`, `switchMainTab()`, las ventanas `#financeAccountsModal` y `#financeGoalModal` y sus funciones de cierre (`closeFinanceAccounts()`, `closeFinanceGoal()`; si se llaman de otra forma en el código construido, usa los nombres reales).
+- Contexto de `nummo.html` que se usa aquí (ya existe): `.header`, `.header-meta`, `.container`, `.tab-nav`, `.tab-btn`, `.dashboard-grid`, `.stat-group`, `.stat-card`, `.stat-value`, `.cal-grid`, `.form-grid`, `.modal-overlay`, `.modal`, `.lightbox`, `switchTab()`, `closeAddModal()`, `closeNotesModal()`, `closeCapitalModal()`, `closeCapitalUpdateModal()`, `closeLightbox()`, `sanitizeCapitalEvents(list)`, `i18n(key, vars)`; y, de la Fase 2: `.main-nav`, `.fin-tab-nav`, `.fin-tab-btn`, `switchMainTab()`, las ventanas `#financeAccountsModal` y `#financeGoalModal` y sus funciones de cierre (`closeFinanceAccounts()`, `closeFinanceGoal()`; si se llaman de otra forma en el código construido, usa los nombres reales).
 - Decisión sobre lo que NO se cambia (anotada en `PHASE2.md`, Supuestos 8 y 9): el formato de miles de `fmt()`, el aspecto de escritorio y las dependencias. En móvil las tablas anchas se desplazan dentro de su tarjeta; la página no.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin servidor ni endpoints).
 
@@ -28,7 +28,7 @@ Los textos nuevos de esta iteración van solo en `I18N.es`; no existe `I18N.en`.
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 for t in tests/capital-history/engine tests/capital-history/dialog tests/capital-history/history tests/app/spanish tests/finance/patrimony tests/finance/backup tests/finance/accounts tests/finance/goals tests/finance/link tests/finance/texts; do node $t.test.js | tail -1; done
 ```
 Esperado: `JS SYNTAX OK` y `0 FAIL` en todas. Si algo falla, **para**.
@@ -168,7 +168,7 @@ function sanitizeCapitalEvents(list) {
 ### Step 6 — Sintaxis y todas las pruebas [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/finance/reconcile.mjs --section all
 node tests/finance/no-real-data.mjs
 for t in tests/capital-history/engine tests/capital-history/dialog tests/capital-history/history tests/app/spanish tests/app/improvements tests/finance/patrimony tests/finance/backup tests/finance/accounts tests/finance/goals tests/finance/link tests/finance/texts; do echo "== $t"; node $t.test.js | tail -1; done

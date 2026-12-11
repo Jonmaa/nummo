@@ -17,7 +17,7 @@
 - Las iteraciones 1 y 2 están construidas y verificadas: `node tests/capital-history/engine.test.js` (15 líneas `PASS`) y `node tests/capital-history/dialog.test.js` terminan con código 0. Existen `capitalEvents`, `sanitizeCapitalEvents()`, `saveCapitalEventsToStorage()`, `currentCapital()`, `previewCapitalUpdate()`, el modal `#capitalUpdateModal` y `tests/capital-history/lib.js` con `openApp`, `snapshot`, `watchDialogs`, `blockStorageKey`, `readLS`.
 - Existe `tests/capital-history/fixtures/journal.8f58390.html` (versión anterior de la app, de la iteración 1) y `fixtures/golden-8f58390.json`.
 - Node 18+ y Playwright con Chromium (`PW_CHROMIUM` si no está en la ruta por defecto).
-- Contexto de `journal.html` que se usa aquí (ya existe): `refreshApp()` (la llaman `applyLanguage()`, `toggleHideBalance()` y todos los guardados), `masked(text)` (devuelve `***` con "ocultar balance"), `fmt(n)`, `formatDate(d)` (`dd/mm/yy` en ES, `mm/dd/yy` en EN), `i18n(key, vars)` con marcadores `{nombre}` (si falta una clave en EN, cae al ES: por eso el test comprueba las dos claves a mano), `I18N.es` / `I18N.en`, `exportData()` (construye `payload` con `app`, `exportedAt`, `initialCapital`, `trades`), `importData(event)` (pide `confirm`, sustituye `trades` e `initialCapital`, y si falla el guardado restaura los valores previos), el botón de borrar de la tabla (`class="row-action-btn danger"` con un icono de papelera en SVG), y las reglas CSS `.row-action-btn`, `--bg-secondary`, `--border`, `--mono`.
+- Contexto de `nummo.html` que se usa aquí (ya existe): `refreshApp()` (la llaman `applyLanguage()`, `toggleHideBalance()` y todos los guardados), `masked(text)` (devuelve `***` con "ocultar balance"), `fmt(n)`, `formatDate(d)` (`dd/mm/yy` en ES, `mm/dd/yy` en EN), `i18n(key, vars)` con marcadores `{nombre}` (si falta una clave en EN, cae al ES: por eso el test comprueba las dos claves a mano), `I18N.es` / `I18N.en`, `exportData()` (construye `payload` con `app`, `exportedAt`, `initialCapital`, `trades`), `importData(event)` (pide `confirm`, sustituye `trades` e `initialCapital`, y si falla el guardado restaura los valores previos), el botón de borrar de la tabla (`class="row-action-btn danger"` con un icono de papelera en SVG), y las reglas CSS `.row-action-btn`, `--bg-secondary`, `--border`, `--mono`.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin endpoints ni servidor).
 
 ## Steps
@@ -26,15 +26,15 @@
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/capital-history/engine.test.js
 node tests/capital-history/dialog.test.js
 ls tests/capital-history/fixtures
 ```
-Esperado: sin cambios sin commitear en `journal.html`; `JS SYNTAX OK`; ambos tests con código 0; `fixtures` contiene `dataset.js`, `journal.8f58390.html` y `golden-8f58390.json`. Si algo falla, **para**: la iteración anterior no está lista.
+Esperado: sin cambios sin commitear en `nummo.html`; `JS SYNTAX OK`; ambos tests con código 0; `fixtures` contiene `dataset.js`, `journal.8f58390.html` y `golden-8f58390.json`. Si algo falla, **para**: la iteración anterior no está lista.
 
 ### Step 2 — HTML, CSS y textos de la lista [AUTHOR]
-En `journal.html`:
+En `nummo.html`:
 
 **a) Sección de historial dentro del diálogo.** En `#capitalUpdateModal`, justo después de `<div class="capital-update-note" id="capital-update-note"></div>` y antes de cerrar `modal-body`, añade:
 ```html
@@ -77,7 +77,7 @@ Una fila son dos líneas: fecha y capital indicado, y debajo el ajuste (verde si
 (Las claves `capital_event_capital`, `capital_event_oner` y `capital_event_oner_none` son iguales en los dos idiomas a propósito: llevan solo un número o un símbolo.)
 
 ### Step 3 — Dibujar la lista y borrar un evento [AUTHOR]
-En `journal.html`, justo debajo de `guardarActualizacionCapital()` (iteración 2), añade:
+En `nummo.html`, justo debajo de `guardarActualizacionCapital()` (iteración 2), añade:
 
 ```js
 // Copia exacta del icono de papelera del botón de borrar de la tabla de operaciones.
@@ -188,7 +188,7 @@ Pruebas de visual y UX (id `VIS3`): `.capital-event-adjustment.positive` tiene c
 ### Step 6 — Sintaxis y todos los tests [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/capital-history/engine.test.js
 node tests/capital-history/dialog.test.js
 node tests/capital-history/history.test.js
@@ -200,9 +200,9 @@ Esperado: `JS SYNTAX OK`; `engine.test.js` (15 líneas `PASS`) y `dialog.test.js
 cd ~/Documents/VSCODE/tradingjournal
 node tests/capital-history/texts-dump.js
 git status --short
-git diff --stat 8f58390 -- journal.html
+git diff --stat 8f58390 -- nummo.html
 ```
-Esperado: se listan `texts-es.txt`, `texts-en.txt`, `history-1280.png`, `history-390.png` y `history-hidden-1280.png`; `git status --short` solo muestra `journal.html`, `tests/capital-history/` y `docs/`; el `git diff --stat` solo toca `journal.html`.
+Esperado: se listan `texts-es.txt`, `texts-en.txt`, `history-1280.png`, `history-390.png` y `history-hidden-1280.png`; `git status --short` solo muestra `nummo.html`, `tests/capital-history/` y `docs/`; el `git diff --stat` solo toca `nummo.html`.
 
 ---
 
@@ -224,4 +224,4 @@ Esperado: se listan `texts-es.txt`, `texts-en.txt`, `history-1280.png`, `history
 - [ ] UX — Cancelar no cambia nada (`AC-UC04-4`).
 - [ ] Visual — los importes de la lista salen enmascarados con "ocultar balance" (`AC-UC04-5`; captura `history-hidden-1280.png`).
 - [ ] Visual — ajuste positivo `rgb(87, 185, 138)` y negativo `rgb(199, 84, 80)`; a 390 px cada fila queda dentro de la pantalla y el botón de borrar es visible; con 12 eventos la lista tiene su propio desplazamiento y no pasa de 220 px de alto (`VIS3`).
-- [ ] Las iteraciones 1 y 2 siguen intactas: `engine.test.js` (15 líneas `PASS`) y `dialog.test.js` siguen en verde, y `git diff --stat 8f58390 -- journal.html` solo toca `journal.html`.
+- [ ] Las iteraciones 1 y 2 siguen intactas: `engine.test.js` (15 líneas `PASS`) y `dialog.test.js` siguen en verde, y `git diff --stat 8f58390 -- nummo.html` solo toca `nummo.html`.

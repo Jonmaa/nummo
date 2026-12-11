@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 function APP_URL(file) {
-  return 'file://' + path.resolve(file || process.env.JOURNAL_FILE || path.join(ROOT, 'journal.html'));
+  return 'file://' + path.resolve(file || process.env.JOURNAL_FILE || path.join(ROOT, 'nummo.html'));
 }
 const BASELINE_URL = APP_URL(path.join(__dirname, 'fixtures', 'journal.8f58390.html'));
 

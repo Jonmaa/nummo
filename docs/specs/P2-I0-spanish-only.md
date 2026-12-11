@@ -26,7 +26,7 @@
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/capital-history/engine.test.js | tail -1
 node tests/capital-history/dialog.test.js | tail -1
 node tests/capital-history/history.test.js | tail -1
@@ -34,7 +34,7 @@ node tests/capital-history/history.test.js | tail -1
 Esperado: `JS SYNTAX OK`; `=== 15 PASS, 0 FAIL ===`, `=== 14 PASS, 0 FAIL ===`, `=== 11 PASS, 0 FAIL ===`. Si algo falla, **para**. (Los tests necesitan Chromium; con `PW_CHROMIUM=/ruta/al/chrome` si hace falta.)
 
 ### Step 2 — Quitar el selector de la cabecera [AUTHOR]
-En `journal.html`, dentro de `.header-meta`, borra el bloque completo:
+En `nummo.html`, dentro de `.header-meta`, borra el bloque completo:
 ```html
     <div class="mode-toggle" id="lang-toggle">
       <button class="mode-btn active" id="lang-btn-es" onclick="applyLanguage('es')">ES</button>
@@ -44,7 +44,7 @@ En `journal.html`, dentro de `.header-meta`, borra el bloque completo:
 Las clases `.mode-toggle` y `.mode-btn` se quedan: las usa el selector "$ Dólares / R Múltiplos".
 
 ### Step 3 — JavaScript: el idioma pasa a ser fijo [AUTHOR]
-Todos los cambios son en el único `<script>` de `journal.html`:
+Todos los cambios son en el único `<script>` de `nummo.html`:
 
 1. **Constante de idioma.** Sustituye `let lang = localStorage.getItem('tradelog_lang') || 'es';` (y su comentario `// ─── Internacionalización (ES/EN) ───`) por:
 ```js
@@ -84,7 +84,7 @@ Crea `tests/app/spanish.test.js` (CommonJS; usa `../capital-history/lib` y `../c
 - **AC-UC14-1:** `document.getElementById('lang-toggle')`, `'lang-btn-es'` y `'lang-btn-en'` son `null`; ningún `.header button` ni `.header label` tiene `textContent.trim() === 'EN'` o `'ES'`.
 - **AC-UC14-2:** abre la app dos veces con el dataset de la Fase 1: con `lang: 'es'` y con `lang: 'en'` (`openApp` siembra `tradelog_lang`). En cada una guarda `innerText` de `#tab-journal`, `#tab-stats` y `#tab-calendar` (tras `switchTab` a cada una) y de `#currentDate`. Los tres textos de pestañas son idénticos entre las dos aperturas; `#currentDate` casa con `/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d{1,2} de [a-záéíóú]+$/i`; `document.documentElement.lang === 'es'`; no hay `pageerror`.
 - **AC-UC14-3:** el test no repite la comparación: la cumplen las tres suites de la Fase 1 (que comparan con `golden-8f58390.json` en español). Aquí solo comprueba que `fmt(1234.5) === '1234,50'`, `fmt(-5) === '-5,00'`, `formatDate('2026-10-08') === '08/10/26'` y `fmtPrice('1.08123') === '1,08123'`.
-- **AC-UC14-4:** lee `journal.html` con `fs` y comprueba que no casa ninguno de `/I18N\.en\b/`, `/'en-US'/`, `/lang\s*===\s*'en'/`, `/applyLanguage\(\s*'/`, `/lang-btn/`, `/tradelog_lang/`; y en la página `Object.keys(I18N)` es `['es']` y `typeof applyLanguage === 'function'` con `applyLanguage.length === 0`.
+- **AC-UC14-4:** lee `nummo.html` con `fs` y comprueba que no casa ninguno de `/I18N\.en\b/`, `/'en-US'/`, `/lang\s*===\s*'en'/`, `/applyLanguage\(\s*'/`, `/lang-btn/`, `/tradelog_lang/`; y en la página `Object.keys(I18N)` es `['es']` y `typeof applyLanguage === 'function'` con `applyLanguage.length === 0`.
 - **AC-UC14-5:** dos casos. (A) Sin `tradelog_lang` (`rawStorage` sin esa clave): abre, cambia a Rendimiento y Calendario, abre y cierra el diálogo de capital y llama a `exportData()` con la descarga interceptada (`page.waitForEvent('download')`); `localStorage.getItem('tradelog_lang') === null`. (B) Con `tradelog_lang = 'en'`: tras lo mismo sigue siendo `'en'`.
 - **AC-UC14-6:** trades inventados con `setup` `'AVWAP Bounce'`, `'ema pullback'` (minúsculas), `'Momentum Breakout'`, `'Rebote AVWAP'` y `'Mi patrón'`. En `#tradeTableBody` los textos de los `.tag-pill` son `Rebote AVWAP`, `Pullback EMA`, `Rotura Momentum`, `Rebote AVWAP`, `Mi patrón` (por orden de la lista); en las sugerencias del formulario (`#setup-list` o el `datalist` de patrones que use el formulario; localízalo con `document.querySelector('datalist')`) no aparece ninguno de los tres textos ingleses y `Rebote AVWAP` aparece una sola vez; al editar el primer trade (`editTrade(id)`) `#f-setup.value === 'Rebote AVWAP'`.
 - **NEG6:** (1) una copia de seguridad antigua con `lang: 'en'` dentro del JSON se importa sin error (`importData` con `setInputFiles`, `confirm` aceptado) y los trades quedan; (2) con `tradelog_lang = 'xx'` (valor inventado) la app arranca igual en español, sin `pageerror`; (3) sin ningún `console.error` al cargar.
@@ -92,8 +92,8 @@ Crea `tests/app/spanish.test.js` (CommonJS; usa `../capital-history/lib` y `../c
 ### Step 6 — Sintaxis y pruebas [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
-grep -nE "I18N\.en|I18N\[lang\]|'en-US'|lang === 'en'|applyLanguage\('|lang-btn|tradelog_lang" journal.html || echo "SIN INGLES OK"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+grep -nE "I18N\.en|I18N\[lang\]|'en-US'|lang === 'en'|applyLanguage\('|lang-btn|tradelog_lang" nummo.html || echo "SIN INGLES OK"
 node tests/capital-history/engine.test.js | tail -1
 node tests/capital-history/dialog.test.js | tail -1
 node tests/capital-history/history.test.js | tail -1

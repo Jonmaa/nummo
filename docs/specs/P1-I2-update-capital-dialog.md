@@ -17,7 +17,7 @@
 - La iteración 1 está construida y verificada: `node tests/capital-history/engine.test.js` termina con código 0 y una línea `PASS` por cada uno de sus 14 criterios. Existen `capitalEvents`, `currentCapital()`, `sanitizeCapitalEvents()`, `saveCapitalEventsToStorage()`, `oneRValue()` (ya basado en la fecha de hoy) y la clave de texto `storage_full_capital_events`.
 - Existen `tests/capital-history/lib.js` y `tests/capital-history/fixtures/dataset.js` (iteración 1). Este paso **amplía** `lib.js` sin cambiar el comportamiento por defecto de nada de lo que ya hace.
 - Node 18+ y Playwright con Chromium (`PW_CHROMIUM` si no está en la ruta por defecto).
-- Contexto de `journal.html` que se usa aquí (ya existe): la tarjeta `#stat-card-initial-cap` (`stat-card stat-card--editable`, `onclick="configurarCapital()"`); la tarjeta de "Capital Actual" es hoy un `stat-card` sin clic (`#label-current-cap`, `#stat-current-cap`); el modal `#capitalModal` (clases `modal-overlay` / `modal modal-sm` / `modal-header` / `modal-body` / `form-group full` / `modal-footer`, botones `btn btn-ghost` y `btn btn-primary`); `closeCapitalModal()`, `closeCapitalModalIfOverlay(e)`, `guardarCapital()`; `parseSpanishOrPlainNumber(s)`; `fmt(n)` (2 decimales, `es-ES`/`en-US` según el idioma); `i18n(key, vars)` con marcadores `{nombre}`; `applyLanguage()`; `toDateStr(date)` (fecha **local**); `refreshApp()`. `.btn:disabled { opacity: 0.4 }` ya existe.
+- Contexto de `nummo.html` que se usa aquí (ya existe): la tarjeta `#stat-card-initial-cap` (`stat-card stat-card--editable`, `onclick="configurarCapital()"`); la tarjeta de "Capital Actual" es hoy un `stat-card` sin clic (`#label-current-cap`, `#stat-current-cap`); el modal `#capitalModal` (clases `modal-overlay` / `modal modal-sm` / `modal-header` / `modal-body` / `form-group full` / `modal-footer`, botones `btn btn-ghost` y `btn btn-primary`); `closeCapitalModal()`, `closeCapitalModalIfOverlay(e)`, `guardarCapital()`; `parseSpanishOrPlainNumber(s)`; `fmt(n)` (2 decimales, `es-ES`/`en-US` según el idioma); `i18n(key, vars)` con marcadores `{nombre}`; `applyLanguage()`; `toDateStr(date)` (fecha **local**); `refreshApp()`. `.btn:disabled { opacity: 0.4 }` ya existe.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin endpoints ni servidor).
 
 ## Steps
@@ -26,13 +26,13 @@
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/capital-history/engine.test.js
 ```
-Esperado: `git status --short` sin cambios sin commitear en `journal.html`; `JS SYNTAX OK`; 14 líneas `PASS AC-UC..` y código de salida 0. Si algo falla, **para**: la iteración 1 no está lista.
+Esperado: `git status --short` sin cambios sin commitear en `nummo.html`; `JS SYNTAX OK`; 14 líneas `PASS AC-UC..` y código de salida 0. Si algo falla, **para**: la iteración 1 no está lista.
 
 ### Step 2 — HTML y CSS del diálogo, la tarjeta y el aviso [AUTHOR]
-En `journal.html`:
+En `nummo.html`:
 
 **a) Tarjeta "Capital Actual" pulsable.** Sustituye
 ```html
@@ -96,7 +96,7 @@ Reglas de contenido del modal: **un único campo de texto** (`f-capital-update`)
 Valores que no se pueden cambiar (vienen de las comprobaciones visuales de PHASEX): ajuste positivo = `var(--green)` (`rgb(87, 185, 138)`), negativo = `var(--red)` (`rgb(199, 84, 80)`), Guardar desactivado = opacidad `0.4` (regla `.btn:disabled` existente, no la dupliques), el modal usa `modal modal-sm` (480 px con `max-width: 95vw`, de modo que a 390 px de pantalla mide ≈ 370 px y no desborda).
 
 ### Step 3 — Funciones y textos (ES/EN) [AUTHOR]
-En `journal.html`, justo debajo de `closeCapitalModalIfOverlay` / `guardarCapital`, añade:
+En `nummo.html`, justo debajo de `closeCapitalModalIfOverlay` / `guardarCapital`, añade:
 
 ```js
 // ─── Actualizar capital (cambio de capital con fecha de hoy) ───
@@ -256,7 +256,7 @@ Crea `tests/capital-history/screenshots.js` (usa `lib.js`): con el conjunto fijo
 ### Step 6 — Sintaxis y pruebas [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/capital-history/engine.test.js
 node tests/capital-history/dialog.test.js
 ```
@@ -268,7 +268,7 @@ cd ~/Documents/VSCODE/tradingjournal
 node tests/capital-history/screenshots.js
 git status --short
 ```
-Esperado: se listan las cuatro capturas de `tests/capital-history/shots/`; `git status --short` solo muestra `journal.html` y `tests/capital-history/`.
+Esperado: se listan las cuatro capturas de `tests/capital-history/shots/`; `git status --short` solo muestra `nummo.html` y `tests/capital-history/`.
 
 ---
 
@@ -281,7 +281,7 @@ Esperado: se listan las cuatro capturas de `tests/capital-history/shots/`; `git 
 - [ ] `AC-UC01-7` (executable) — `PASS AC-UC01-7`: con el reloj a las 00:30 de Europe/Madrid (UTC = 2026-10-07) y a las 20:00 de Los Ángeles (UTC = 2026-10-09), el evento queda con `2026-10-08`.
 - [ ] `AC-UC01-8` (executable) — `PASS AC-UC01-8`: el modal de capital inicial muestra el aviso, que nombra "Capital Actual" (y "Current Capital" en inglés).
 - [ ] `AC-UC01-9` (human) — Abre `tests/capital-history/shots/dialog-1280.png`, `dialog-390.png`, `initial-modal-1280.png` e `initial-modal-390.png` junto a un modal existente (`#capitalModal` sin el aviso) y marca sí/no en cada punto: (1) el diálogo usa los mismos tipos de letra y colores de título, etiqueta, campo y botones que el modal de capital inicial; (2) a 390 px no hay texto cortado ni barra de desplazamiento horizontal y los dos botones se ven completos; (3) el ajuste se lee en verde si es positivo y en rojo si es negativo; (4) ningún texto se solapa con otro. Aprobado solo si los cuatro puntos son "sí" en ambos anchos. Apoyo automático: `VIS` (estilos calculados iguales a los de `#capitalModal`).
-- [ ] `AC-UC01-10` (inspection) — `PASS AC-UC01-10` y, a mano: en `journal.html`, `#capitalUpdateModal` contiene solo `f-capital-update` (texto) y `f-capital-rebase` (casilla); `grep -n "toISOString" journal.html` no devuelve ninguna línea dentro de `guardarActualizacionCapital`.
+- [ ] `AC-UC01-10` (inspection) — `PASS AC-UC01-10` y, a mano: en `nummo.html`, `#capitalUpdateModal` contiene solo `f-capital-update` (texto) y `f-capital-rebase` (casilla); `grep -n "toISOString" nummo.html` no devuelve ninguna línea dentro de `guardarActualizacionCapital`.
 - [ ] `AC-UC02-1` (executable) — `PASS AC-UC02-1`: casilla desmarcada al abrir y tras reabrir; marcada con 7000 muestra "1R: $50,00 → $70,00 (1 % de $7000,00)"; desmarcada, "1R se mantiene en $50,00".
 - [ ] `AC-UC02-2` (executable) — `PASS AC-UC02-2`: con recalculo a 7000, un trade de +$70 cerrado hoy da `+1,00R` en el calendario en R y `+1,00 %` en la tabla mensual de octubre.
 - [ ] `AC-UC02-6` (inspection) — `#capitalUpdateModal` no tiene ningún campo para escribir el 1R, y los eventos guardados solo tienen `id`, `date`, `capital`, `adjustment`, `rebase` (el 1R siempre se deriva como 0,01 × capital); `git diff` no añade ninguna clave de almacenamiento para un 1R.
@@ -299,4 +299,4 @@ Esperado: se listan las cuatro capturas de `tests/capital-history/shots/`; `git 
 - [ ] Visual — ajuste positivo `rgb(87, 185, 138)`, negativo `rgb(199, 84, 80)` (`VIS`).
 - [ ] Visual — Guardar desactivado con opacidad `0.4` (`VIS`).
 - [ ] Visual — a 390 px de ancho el diálogo no desborda: no añade ancho a la página y el modal queda dentro de `[0, 390]` (`VIS`; juicio humano en `AC-UC01-9`).
-- [ ] La iteración 1 sigue intacta: `node tests/capital-history/engine.test.js` sigue con sus 14 `PASS`, y `git diff --stat` solo muestra `journal.html` y `tests/capital-history/`.
+- [ ] La iteración 1 sigue intacta: `node tests/capital-history/engine.test.js` sigue con sus 14 `PASS`, y `git diff --stat` solo muestra `nummo.html` y `tests/capital-history/`.

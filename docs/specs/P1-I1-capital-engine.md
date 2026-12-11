@@ -14,9 +14,9 @@
 ---
 
 ## Prerequisites
-- Repo `~/Documents/VSCODE/tradingjournal` en `master` con el commit `8f58390` (o posterior) y `journal.html` sin cambios sin commitear.
+- Repo `~/Documents/VSCODE/tradingjournal` en `master` con el commit `8f58390` (o posterior) y `nummo.html` sin cambios sin commitear.
 - Node 18+ y Playwright con un Chromium disponible (`npx playwright --version`). Si el Chromium no está en la ruta por defecto, exporta `PW_CHROMIUM=/ruta/al/chrome`.
-- Contexto: `journal.html` es la app entera (HTML + CSS + JS). Los trades viven en `localStorage` (`tradelog_trades`), el capital inicial en `tradelog_initial_cap`. Funciones que ya existen y se usan aquí: `effectiveDate(t)` (fecha de cierre o, si no hay, la de apertura), `toDateStr(date)` (fecha local `YYYY-MM-DD`), `refreshApp()`, `updateStats()`, `renderCalendar()`, `renderChart()`, `setStatsMode(m)`, `setChartPeriod(p)`.
+- Contexto: `nummo.html` es la app entera (HTML + CSS + JS). Los trades viven en `localStorage` (`tradelog_trades`), el capital inicial en `tradelog_initial_cap`. Funciones que ya existen y se usan aquí: `effectiveDate(t)` (fecha de cierre o, si no hay, la de apertura), `toDateStr(date)` (fecha local `YYYY-MM-DD`), `refreshApp()`, `updateStats()`, `renderCalendar()`, `renderChart()`, `setStatsMode(m)`, `setChartPeriod(p)`.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin endpoints ni servidor).
 
 ## Steps
@@ -25,14 +25,14 @@
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 mkdir -p tests/capital-history/fixtures
-git show 8f58390:journal.html > tests/capital-history/fixtures/journal.8f58390.html
+git show 8f58390:nummo.html > tests/capital-history/fixtures/journal.8f58390.html
 node -e "require('playwright'); console.log('playwright OK')"
 ```
 Esperado: `playwright OK`. Si falla, `npm i -D playwright` y repetir.
 
 ### Step 2 — Escribir la librería de pruebas y los datos fijos [AUTHOR]
 Crea `tests/capital-history/lib.js` con (CommonJS):
-- `APP_URL(file)` → `file://` + ruta absoluta; por defecto `journal.html` de la raíz del repo; `BASELINE_URL` → `fixtures/journal.8f58390.html`.
+- `APP_URL(file)` → `file://` + ruta absoluta; por defecto `nummo.html` de la raíz del repo; `BASELINE_URL` → `fixtures/journal.8f58390.html`.
 - `launch()` → Playwright Chromium (usa `PW_CHROMIUM` si existe como `executablePath`).
 - `openApp(browser, url, { trades, events, initialCapital, lang })` → crea contexto con `page.clock.install({ time: new Date('2026-10-08T12:00:00') })` (el "hoy" fijo del test es **2026-10-08**; el tiempo sigue avanzando), abre la URL, siembra `tradelog_trades`, `tradelog_initial_cap`, `tradelog_lang` (por defecto `es`) y, si se pasa, `tradelog_capital_events` (JSON), y recarga. Devuelve `page`.
 - `snapshot(page)` → objeto JSON con:
@@ -68,7 +68,7 @@ await b.close();console.log('golden written');})();"
 ```
 Esperado: `golden written`, y el fichero `golden-8f58390.json` existe y tiene las secciones `history`, `stats`, `calendar`, `curves`.
 
-### Step 4 — Añadir el almacenamiento y las funciones por fecha en `journal.html` [AUTHOR]
+### Step 4 — Añadir el almacenamiento y las funciones por fecha en `nummo.html` [AUTHOR]
 Justo debajo de `let initialCapital = loadInitialCapital();` añade `let capitalEvents = loadCapitalEvents();` y, junto a `loadInitialCapital`/`saveCapitalToStorage`, estas funciones (no cambies ninguna de las existentes salvo lo indicado en los pasos 5 y 6; no reescribas nunca `tradelog_initial_cap` ni `tradelog_trades`):
 
 ```js
@@ -186,7 +186,7 @@ Crea `tests/capital-history/engine.test.js` que usa `lib.js` y `dataset.js` y, c
 ### Step 8 — Ejecutar el motor y los tests [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/capital-history/engine.test.js
 ```
 Esperado: `JS SYNTAX OK`, una línea `PASS AC-UC..` por cada criterio de la sección Satisfies y ninguna `FAIL`; código de salida 0.
@@ -195,7 +195,7 @@ Esperado: `JS SYNTAX OK`, una línea `PASS AC-UC..` por cada criterio de la secc
 
 ## Verification (Nora)
 - [ ] `AC-UC05-1` (executable) — `node tests/capital-history/engine.test.js` imprime `PASS AC-UC05-1`: los `snapshot()` de la versión nueva (sin eventos) y de `8f58390` son idénticos en historial, estadísticas en $ y R, calendario de agosto a octubre en ambos modos, y los 10 trazados de curva.
-- [ ] `AC-UC05-2` (inspection) — `git diff 8f58390 -- journal.html` no contiene ninguna escritura sobre `tradelog_initial_cap` ni `tradelog_trades` nuevas; la única clave nueva es `tradelog_capital_events`; la prueba confirma que cargar la app no crea ni modifica ninguna clave.
+- [ ] `AC-UC05-2` (inspection) — `git diff 8f58390 -- nummo.html` no contiene ninguna escritura sobre `tradelog_initial_cap` ni `tradelog_trades` nuevas; la única clave nueva es `tradelog_capital_events`; la prueba confirma que cargar la app no crea ni modifica ninguna clave.
 - [ ] `AC-UC05-5` (executable) — `PASS AC-UC05-5`: con `'{{{'`, con `'{"a":1}'` y con un evento sin `id` el snapshot coincide con el de sin eventos y la app no lanza error de página.
 - [ ] `AC-UC01-6` (executable) — `PASS AC-UC01-6`: con un solo evento sin recalculo, calendario, historial y `%`/R son idénticos a los de sin eventos.
 - [ ] `AC-UC02-3` (executable) — `PASS AC-UC02-3`: el trade de +100 del 2026-08-10 sigue en +2,00R con 1R = 50 tras `EV_REBASE`.
@@ -209,4 +209,4 @@ Esperado: `JS SYNTAX OK`, una línea `PASS AC-UC..` por cada criterio de la secc
 - [ ] `AC-UC03-5` (executable) — `PASS AC-UC03-5`: las cinco curvas en $ terminan en 6000.
 - [ ] `AC-UC03-6` (executable) — `PASS AC-UC03-6`: editar un trade antiguo cambia el capital actual en 30 y deja el ajuste en 660.
 - [ ] Negative test: `AC-UC03-4` y `AC-UC05-5` son los casos que solo pasan si el sistema rechaza lo incorrecto (un ajuste que no entra en R; un almacenamiento corrupto que no rompe la app).
-- [ ] Ninguna iteración posterior ha modificado este conjunto: `git diff --stat` solo muestra `journal.html` y `tests/capital-history/`.
+- [ ] Ninguna iteración posterior ha modificado este conjunto: `git diff --stat` solo muestra `nummo.html` y `tests/capital-history/`.

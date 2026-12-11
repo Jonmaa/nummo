@@ -15,8 +15,8 @@ Tampoco existe un "capital actual" editable. El usuario necesita reflejar cambio
 moneda, crecimiento) y re-basar su 1R cuando él decida, sin perder el historial.
 
 ## Destino de la fase (un solo dueño)
-- **Artefacto:** la app, `journal.html`.
-- **Ruta canónica:** `~/Documents/VSCODE/tradingjournal/journal.html` (repo `Jonmaa/trading-journal`, rama `master`, línea base `8f58390`).
+- **Artefacto:** la app, `nummo.html`.
+- **Ruta canónica:** `~/Documents/VSCODE/tradingjournal/nummo.html` (repo `Jonmaa/trading-journal`, rama `master`, línea base `8f58390`).
 - No hay paquetes consumidos. Los tests nuevos viven en `tests/capital-history/`.
 
 ## Decisiones de diseño
@@ -59,7 +59,7 @@ Notas de diseño:
 Total: 38 criterios, cada uno en exactamente una iteración.
 
 ## Archivos nuevos y cambiados
-- `journal.html` (cambia): motor de eventos y funciones por fecha, consumidores (`refreshApp`, `updateStats`, `renderCalendar`, `computeCalendarMonthTotal`, `renderChart` y sus constructores de series), modal nuevo, lista, export/import, i18n ES/EN, CSS.
+- `nummo.html` (cambia): motor de eventos y funciones por fecha, consumidores (`refreshApp`, `updateStats`, `renderCalendar`, `computeCalendarMonthTotal`, `renderChart` y sus constructores de series), modal nuevo, lista, export/import, i18n ES/EN, CSS.
 - `tests/capital-history/lib.js` (incluye `snapshot()`), `engine.test.js`, `dialog.test.js`, `history.test.js`, `screenshots.js`, `texts-dump.js` (nuevos).
 - `tests/capital-history/fixtures/` (datos fijos del conjunto de prueba, nuevos).
 - `docs/REQUIREMENTS.md`, `docs/PHASEX.md`, `docs/specs/P1-I1..I3-*.md` (nuevos).

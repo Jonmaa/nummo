@@ -18,7 +18,7 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 
 ## Prerequisites
 - Las iteraciones 1 a 3 están construidas, verificadas y commiteadas (`patrimony`, `backup` y `accounts` en verde; `reconcile.mjs --section all` con `0 FAIL` en el Mac).
-- Contexto de `journal.html` que se usa aquí (ya existe): el bloque FINANCE-CALC (`finLatestMonth`, `finPatrimony`, `finDataMonths`, `finHasData`, `finMonthKey`, `finCents`, `parseMoneyInput`, y `finSanitize`, que ya sanea `goals`), `finance.goals`, `finMutate()`, `renderFinance()`, `switchFinanceTab()`, `drawFinanceLineChart(canvas, { points, target, targetLabel, height })`, `finCurrentMonthKey()`, `finValueForEdit(v)`, `finNewId(prefix)`, `fmtEur`, `fmtPctFin`, `masked`, `escapeHtml`, `i18n`, `MONTH_NAMES_SHORT`, `CAPITAL_EVENT_TRASH_SVG`, y las clases `.modal-overlay`, `.modal.modal-sm`, `.form-group`, `.form-label`, `.form-input`, `.btn-primary`, `.btn-ghost`, `.row-action-btn`, `.fin-chart`, `.fin-toolbar`, `.fin-empty`, `.fin-edit-error`.
+- Contexto de `nummo.html` que se usa aquí (ya existe): el bloque FINANCE-CALC (`finLatestMonth`, `finPatrimony`, `finDataMonths`, `finHasData`, `finMonthKey`, `finCents`, `parseMoneyInput`, y `finSanitize`, que ya sanea `goals`), `finance.goals`, `finMutate()`, `renderFinance()`, `switchFinanceTab()`, `drawFinanceLineChart(canvas, { points, target, targetLabel, height })`, `finCurrentMonthKey()`, `finValueForEdit(v)`, `finNewId(prefix)`, `fmtEur`, `fmtPctFin`, `masked`, `escapeHtml`, `i18n`, `MONTH_NAMES_SHORT`, `CAPITAL_EVENT_TRASH_SVG`, y las clases `.modal-overlay`, `.modal.modal-sm`, `.form-group`, `.form-label`, `.form-input`, `.btn-primary`, `.btn-ghost`, `.row-action-btn`, `.fin-chart`, `.fin-toolbar`, `.fin-empty`, `.fin-edit-error`.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin servidor ni endpoints).
 
 ## Steps
@@ -27,7 +27,7 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 node tests/finance/reconcile.mjs --section all
 ```
 Donde haya Chromium: `patrimony.test.js`, `backup.test.js`, `accounts.test.js` y las tres suites de `tests/capital-history/`. Esperado: todo en verde. Si algo falla, **para**.

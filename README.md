@@ -48,7 +48,7 @@ Los meses anteriores, guardar el mismo importe o vaciar la celda no cambian Trad
 ## Uso
 
 1. Descarga o clona este repositorio.
-2. Abre `journal.html` en tu navegador (doble clic, o `open journal.html`).
+2. Abre `nummo.html` en tu navegador (doble clic, o `open nummo.html`).
 3. Usa **Copia de seguridad → Descargar copia** de vez en cuando para guardar tus datos.
 
 No hace falta instalar dependencias ni levantar ningún servidor.
@@ -56,7 +56,7 @@ No hace falta instalar dependencias ni levantar ningún servidor.
 ## Estructura del proyecto
 
 ```
-journal.html   → HTML + CSS + JavaScript de toda la aplicación
+nummo.html   → HTML + CSS + JavaScript de toda la aplicación
 tests/         → pruebas automáticas con Playwright (Node 18+)
 docs/          → requisitos, especificaciones y verificaciones por iteración
 ```

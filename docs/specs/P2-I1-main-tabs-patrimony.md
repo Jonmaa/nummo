@@ -17,11 +17,11 @@
 La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo el inglés, y esta iteración se construye después de ella. En este spec: (1) las tablas de textos tienen una columna **EN que se ignora**: solo se añaden las claves a `I18N.es` (no existe `I18N.en`); (2) no se escribe ninguna comprobación con `applyLanguage('en')`, `lang: 'en'` ni textos en inglés; (3) `applyLanguage(lang)` se escribe `applyLanguage()`; (4) donde un snippet tiene una rama `lang === 'en'`, se queda solo la rama española.
 
 ## Prerequisites
-- La Fase 1 está construida y commiteada: `git log --oneline -1` en `~/Documents/VSCODE/tradingjournal` muestra `acbd4c9` o un commit posterior que no toca `journal.html`.
-- `journal.html` sin cambios sin commitear.
-- Node 18+ en el Mac (solo para comprobar sintaxis y scripts sin navegador). Node 18+ y Playwright con Chromium donde se ejecuten los tests con navegador (`PW_CHROMIUM=/ruta/al/chrome` si no está en la ruta por defecto). Los tests se ejecutan sobre una copia del repo con el mismo `journal.html` (comprobar con `git hash-object journal.html` en los dos sitios).
+- La Fase 1 está construida y commiteada: `git log --oneline -1` en `~/Documents/VSCODE/tradingjournal` muestra `acbd4c9` o un commit posterior que no toca `nummo.html`.
+- `nummo.html` sin cambios sin commitear.
+- Node 18+ en el Mac (solo para comprobar sintaxis y scripts sin navegador). Node 18+ y Playwright con Chromium donde se ejecuten los tests con navegador (`PW_CHROMIUM=/ruta/al/chrome` si no está en la ruta por defecto). Los tests se ejecutan sobre una copia del repo con el mismo `nummo.html` (comprobar con `git hash-object nummo.html` en los dos sitios).
 - Existen `tests/capital-history/lib.js` (`launch`, `openApp` con `rawStorage`, `snapshot`, `firstDiff`, `assert`, `finish`, `watchDialogs`, `blockStorageKey`, `readLS`, `APP_URL`) y `tests/capital-history/fixtures/dataset.js` (`trades`, `INITIAL_CAPITAL`, `EV_PAST`, `EV_REBASE`…).
-- Contexto de `journal.html` que se usa aquí (ya existe): `escapeHtml(str)`, `i18n(key, vars)` con marcadores `{nombre}` (si falta una clave en EN cae al ES), `I18N.es` / `I18N.en`, `lang`, `MONTH_NAMES_SHORT[lang]`, `MONTH_NAMES_FULL[lang]`, `fmt(n)` (es-ES/en-US con 2 decimales), `masked(text)` (devuelve `***` con "ocultar balance"), `hideBalance`, `toDateStr(d)` (fecha **local** `YYYY-MM-DD`), `switchTab(tabId)` (activa `#tab-<id>` y `#btn-<id>` quitando `.active` a **todos** los `.tab-content` y `.tab-btn`), `refreshApp()` (la llaman `applyLanguage()`, `toggleHideBalance()` y todos los guardados de Trading), `applyLanguage(newLang)` (termina con `updateHeaderDate(); refreshApp();`), `updateStats()`, `renderChart()`, `renderCalendar()`, y las clases CSS `.tab-nav`, `.tab-btn`, `.tab-content`, `.stat-card`, `.stat-label`, `.stat-value` (`.gold`, `.neutral`, `.positive`, `.negative`), `.stat-sub`, `.table-wrapper`, `.cal-controls`, `.cal-month-label`, `.btn`, `.btn-ghost`.
+- Contexto de `nummo.html` que se usa aquí (ya existe): `escapeHtml(str)`, `i18n(key, vars)` con marcadores `{nombre}` (si falta una clave en EN cae al ES), `I18N.es` / `I18N.en`, `lang`, `MONTH_NAMES_SHORT[lang]`, `MONTH_NAMES_FULL[lang]`, `fmt(n)` (es-ES/en-US con 2 decimales), `masked(text)` (devuelve `***` con "ocultar balance"), `hideBalance`, `toDateStr(d)` (fecha **local** `YYYY-MM-DD`), `switchTab(tabId)` (activa `#tab-<id>` y `#btn-<id>` quitando `.active` a **todos** los `.tab-content` y `.tab-btn`), `refreshApp()` (la llaman `applyLanguage()`, `toggleHideBalance()` y todos los guardados de Trading), `applyLanguage(newLang)` (termina con `updateHeaderDate(); refreshApp();`), `updateStats()`, `renderChart()`, `renderCalendar()`, y las clases CSS `.tab-nav`, `.tab-btn`, `.tab-content`, `.stat-card`, `.stat-label`, `.stat-value` (`.gold`, `.neutral`, `.positive`, `.negative`), `.stat-sub`, `.table-wrapper`, `.cal-controls`, `.cal-month-label`, `.btn`, `.btn-ghost`.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin servidor ni endpoints).
 - **Datos reales:** esta iteración no usa ningún dato real del usuario. Todos los tests usan el conjunto inventado de `tests/finance/fixtures/finance-dataset.js`.
 
@@ -33,15 +33,15 @@ En el Mac:
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
 git log --oneline -1
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 ```
-Donde haya Chromium (copia del repo con el mismo `journal.html`):
+Donde haya Chromium (copia del repo con el mismo `nummo.html`):
 ```bash
 node tests/capital-history/engine.test.js
 node tests/capital-history/dialog.test.js
 node tests/capital-history/history.test.js
 ```
-Esperado: `journal.html` no aparece en `git status --short`; `JS SYNTAX OK`; las tres suites terminan con código 0 (15, 14 y 11 `PASS`). Si algo falla, **para**.
+Esperado: `nummo.html` no aparece en `git status --short`; `JS SYNTAX OK`; las tres suites terminan con código 0 (15, 14 y 11 `PASS`). Si algo falla, **para**.
 
 ### Step 2 — Base de tests de Finanzas y foto de Trading de referencia [AUTHOR]
 **a) `tests/finance/fixtures/finance-dataset.js`** (datos inventados; ningún importe real):
@@ -95,7 +95,7 @@ async function openFinance(browser, opts = {}) {
 module.exports = { ...base, ACBD_URL, openFinance, ds };
 ```
 
-**c) `tests/finance/make-golden.js`** — foto de Trading de la versión `acbd4c9`, antes de tocar `journal.html`:
+**c) `tests/finance/make-golden.js`** — foto de Trading de la versión `acbd4c9`, antes de tocar `nummo.html`:
 ```js
 // Genera las fotos de referencia de Trading de la versión acbd4c9. Ejecuta: node tests/finance/make-golden.js
 const fs = require('fs');
@@ -121,14 +121,14 @@ const { launch, openApp, snapshot, ACBD_URL, ds } = require('./lib');
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 mkdir -p tests/finance/fixtures
-git show acbd4c9:journal.html > tests/finance/fixtures/journal.acbd4c9.html
+git show acbd4c9:nummo.html > tests/finance/fixtures/journal.acbd4c9.html
 node tests/finance/make-golden.js
 ls -la tests/finance/fixtures
 ```
 (Las dos últimas órdenes donde haya Chromium.) Esperado: `golden OK`; existen `journal.acbd4c9.html`, `golden-acbd4c9-none.json` y `golden-acbd4c9-events.json`, cada uno de más de 1 KB.
 
 ### Step 4 — HTML: pestañas principales y área de Finanzas [AUTHOR]
-En `journal.html`:
+En `nummo.html`:
 
 **a)** Sustituye
 ```html
@@ -296,7 +296,7 @@ Añade a `I18N.es` justo debajo de `    tab_calendar: "Calendario",` y a `I18N.e
 (Las claves `main_tab_trading` y `fin_total_of` son iguales en los dos idiomas a propósito.)
 
 ### Step 7 — Bloque de cálculo puro y almacenamiento [AUTHOR]
-En `journal.html`, justo **antes** de `let initialCapital = loadInitialCapital();`, inserta el bloque siguiente. Todo lo que hay entre las dos marcas es puro: no usa el DOM, `localStorage`, `lang` ni ninguna variable global, para que `tests/finance/reconcile.mjs` (iteración 2) pueda ejecutarlo con Node.
+En `nummo.html`, justo **antes** de `let initialCapital = loadInitialCapital();`, inserta el bloque siguiente. Todo lo que hay entre las dos marcas es puro: no usa el DOM, `localStorage`, `lang` ni ninguna variable global, para que `tests/finance/reconcile.mjs` (iteración 2) pueda ejecutarlo con Node.
 ```js
 // ═══ FINANCE-CALC-START — cálculo puro de Finanzas (sin DOM ni globales; lo usa también tests/finance/reconcile.mjs) ═══
 const FIN_GROUPS = ['liquidity', 'investments', 'debt'];
@@ -456,7 +456,7 @@ function saveFinanceToStorage() {
 Y justo debajo de `let capitalEvents = loadCapitalEvents();` añade `let finance = loadFinance();`. Cargar la app **no escribe** `tradelog_finance` (ni ninguna otra clave).
 
 ### Step 8 — Interfaz de Patrimonio y pestañas [AUTHOR]
-En `journal.html`, justo **antes** de `function refreshApp() {`, inserta:
+En `nummo.html`, justo **antes** de `function refreshApp() {`, inserta:
 ```js
 // ═══ FINANZAS · interfaz ═══
 let mainTab = (() => { try { return localStorage.getItem('tradelog_main_tab') === 'finance' ? 'finance' : 'trading'; } catch (e) { return 'trading'; } })();
@@ -707,8 +707,8 @@ Qué no debe pasar: ninguna función de esta sección llama a `saveTradesToStora
 ### Step 9 — Sintaxis [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
-node -e "const c=require('fs').readFileSync('journal.html','utf8');const a=c.indexOf('FINANCE-CALC-START'),b=c.indexOf('FINANCE-CALC-END');if(a<0||b<a)throw new Error('marcas');const blk=c.slice(a,b);if(/document\.|localStorage|window\.|\blang\b/.test(blk.replace(/^.*FINANCE-CALC-START.*$/m,'')))throw new Error('bloque no puro');console.log('CALC BLOCK PURE')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const c=require('fs').readFileSync('nummo.html','utf8');const a=c.indexOf('FINANCE-CALC-START'),b=c.indexOf('FINANCE-CALC-END');if(a<0||b<a)throw new Error('marcas');const blk=c.slice(a,b);if(/document\.|localStorage|window\.|\blang\b/.test(blk.replace(/^.*FINANCE-CALC-START.*$/m,'')))throw new Error('bloque no puro');console.log('CALC BLOCK PURE')"
 ```
 Esperado: `JS SYNTAX OK` y `CALC BLOCK PURE`.
 
@@ -753,10 +753,10 @@ Esperado: las suites de la Fase 1 siguen con 15, 14 y 11 `PASS`; `patrimony.test
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-git diff --stat acbd4c9 -- journal.html
-git diff acbd4c9 -- journal.html | grep -E '^-' | grep -vE '^---' | head -40
+git diff --stat acbd4c9 -- nummo.html
+git diff acbd4c9 -- nummo.html | grep -E '^-' | grep -vE '^---' | head -40
 ```
-Esperado: `git status --short` solo muestra `journal.html`, `tests/finance/` y `docs/`; las líneas borradas del diff son solo las que este spec sustituye (selectores `.tab-btn`/`.tab-content`, la apertura y el cierre del contenedor, `applyLanguage(lang);` del arranque y el final de `refreshApp()`).
+Esperado: `git status --short` solo muestra `nummo.html`, `tests/finance/` y `docs/`; las líneas borradas del diff son solo las que este spec sustituye (selectores `.tab-btn`/`.tab-content`, la apertura y el cierre del contenedor, `applyLanguage(lang);` del arranque y el final de `refreshApp()`).
 
 ---
 

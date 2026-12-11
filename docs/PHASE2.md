@@ -11,8 +11,8 @@ La hoja tiene dos fallos que la app corrige: el incremento de enero sale `#DIV/0
 año anterior) y un mes todavía vacío sale −100 %.
 
 ## Destino de la fase (un solo dueño)
-- **Artefacto:** la app, `journal.html`.
-- **Ruta canónica:** `~/Documents/VSCODE/tradingjournal/journal.html` (repo `Jonmaa/trading-journal`, rama `master`, línea base `acbd4c9`).
+- **Artefacto:** la app, `nummo.html`.
+- **Ruta canónica:** `~/Documents/VSCODE/tradingjournal/nummo.html` (repo `Jonmaa/trading-journal`, rama `master`, línea base `acbd4c9`).
 - No hay paquetes consumidos. Los tests nuevos viven en `tests/finance/`; los datos reales del usuario, en `private/` (ignorado por git).
 
 ## Decisiones del usuario (entrevista del 11/12/2026)
@@ -88,7 +88,7 @@ Total: 77 criterios (71 executable, 3 inspection, 3 human), cada uno en exactame
 Orden de construcción: 0, 1, 2, 3, 4, 5, 6. La iteración 0 va primero para que el resto no escriba ni pruebe inglés.
 
 ## Archivos nuevos y cambiados
-- `journal.html` (cambia): pestañas principales y áreas, subpestañas de Finanzas, bloque FINANCE-CALC, almacenamiento de Finanzas, Patrimonio, gestor de cuentas, Evolución, Inversiones, Objetivos, vinculación con tipo de cambio, export/import por secciones, i18n ES/EN y CSS.
+- `nummo.html` (cambia): pestañas principales y áreas, subpestañas de Finanzas, bloque FINANCE-CALC, almacenamiento de Finanzas, Patrimonio, gestor de cuentas, Evolución, Inversiones, Objetivos, vinculación con tipo de cambio, export/import por secciones, i18n ES/EN y CSS.
 - `.gitignore` (cambia): añade `private/`.
 - `private/finanzas-import.json`, `private/finanzas-expected.json` (nuevos, **solo en el Mac, nunca en git**): datos reales y cifras de la hoja.
 - `tests/finance/lib.js`, `make-golden.js`, `patrimony.test.js`, `backup.test.js`, `accounts.test.js`, `goals.test.js`, `link.test.js`, `reconcile.mjs`, `no-real-data.mjs`, `screenshots.js` (nuevos).

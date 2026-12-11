@@ -1,6 +1,6 @@
-# Requisitos — Trading Diary (journal.html)
+# Requisitos — Trading Diary (nummo.html)
 
-Aplicación de un solo archivo (`journal.html`), 100 % en el navegador del usuario, sin servidor.
+Aplicación de un solo archivo (`nummo.html`), 100 % en el navegador del usuario, sin servidor.
 Tiene dos áreas: **Trading** (el diario: las cifras de $ por trade, el calendario, el rendimiento en % y R
 y la curva de equidad salen de los trades guardados y del capital configurado) y, desde la Fase 2,
 **Finanzas** (el patrimonio personal mes a mes, en €).
@@ -217,7 +217,7 @@ Criterios de aceptación:
 - [ ] `AC-UC14-1` (executable) La cabecera no tiene selector de idioma: no existen `#lang-toggle`, `#lang-btn-es` ni `#lang-btn-en` y ningún botón de la cabecera muestra el texto "EN".
 - [ ] `AC-UC14-2` (executable) Con `tradelog_lang = 'en'` guardado por una versión anterior, la app se muestra igual que con `'es'`: los textos de Historial, Rendimiento y Calendario son idénticos en los dos casos, la fecha de la cabecera está en español y `document.documentElement.lang` es `es`.
 - [ ] `AC-UC14-3` (executable) Ninguna cifra ni fecha cambia respecto a la versión anterior: las pruebas de la Fase 1 (motor, diálogo, historial) siguen pasando y la comparación con la referencia en español es idéntica.
-- [ ] `AC-UC14-4` (inspection) `journal.html` no contiene `I18N.en`, `'en-US'`, `lang === 'en'`, `applyLanguage('en')` ni `lang-btn-en`; el diccionario `I18N` solo tiene la clave `es`.
+- [ ] `AC-UC14-4` (inspection) `nummo.html` no contiene `I18N.en`, `'en-US'`, `lang === 'en'`, `applyLanguage('en')` ni `lang-btn-en`; el diccionario `I18N` solo tiene la clave `es`.
 - [ ] `AC-UC14-5` (executable) La app no crea, cambia ni borra la clave `tradelog_lang`: tras usar Historial, Rendimiento, Calendario, el diálogo de capital y Exportar, su valor es el mismo que antes (o sigue sin existir).
 - [ ] `AC-UC14-6` (executable) Los trades guardados por una versión anterior con un patrón por defecto en inglés ("AVWAP Bounce", "EMA Pullback", "Momentum Breakout") se muestran en el Historial y en el formulario como su versión en español ("Rebote AVWAP", "Pullback EMA", "Rotura Momentum") y las sugerencias de patrón no los repiten.
 

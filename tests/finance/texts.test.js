@@ -73,7 +73,7 @@ async function visibleTexts(p) {
   if (keyInfo.bad.length) fails.push(['claves vacías o iguales a su nombre', keyInfo.bad]);
 
   // (2) toda clave citada literalmente con i18n('…') en el código existe
-  const src = fs.readFileSync((process.env.JOURNAL_FILE || require('path').resolve(__dirname, '..', '..', 'journal.html')), 'utf8');
+  const src = fs.readFileSync((process.env.JOURNAL_FILE || require('path').resolve(__dirname, '..', '..', 'nummo.html')), 'utf8');
   const cited = [...new Set([...src.matchAll(/i18n\('([a-z0-9_]+)'\s*[,)]/g)].map((m) => m[1]))];
   const missing = await p.evaluate((ks) => ks.filter((k) => !(k in I18N.es)), cited);
   if (missing.length) fails.push(['claves citadas sin texto', missing]);

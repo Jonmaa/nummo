@@ -18,7 +18,7 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 
 ## Prerequisites
 - La iteración 1 está construida, verificada y commiteada: `node tests/finance/patrimony.test.js` termina con código 0, y existen `finSanitize()`, `finDataMonths()`, `finMonthTotals()`, `finIncrement()`, `finLiquidityPct()`, `saveFinanceToStorage()`, `finance`, las marcas `// ═══ FINANCE-CALC-START` / `// ═══ FINANCE-CALC-END`, `tests/finance/lib.js` (`openFinance`, `ACBD_URL`) y `tests/finance/fixtures/{finance-dataset.js, journal.acbd4c9.html, golden-acbd4c9-none.json, golden-acbd4c9-events.json}`.
-- Contexto de `journal.html` que se usa aquí (ya existe): `exportData()` (construye `payload` con `app`, `exportedAt`, `initialCapital`, `capitalEvents`, `trades`), `importData(event)` (lee el fichero, pide `confirm`, convierte las capturas, sustituye `trades`, `initialCapital` y `capitalEvents`, guarda con `saveTradesToStorage()`, `saveCapitalToStorage()` y `saveCapitalEventsToStorage()` y, si alguno falla, restaura las variables), las claves `import_invalid_json`, `import_invalid_format`, `import_confirm` (`{n}` operaciones) e `import_done`, y `sanitizeCapitalEvents()`.
+- Contexto de `nummo.html` que se usa aquí (ya existe): `exportData()` (construye `payload` con `app`, `exportedAt`, `initialCapital`, `capitalEvents`, `trades`), `importData(event)` (lee el fichero, pide `confirm`, convierte las capturas, sustituye `trades`, `initialCapital` y `capitalEvents`, guarda con `saveTradesToStorage()`, `saveCapitalToStorage()` y `saveCapitalEventsToStorage()` y, si alguno falla, restaura las variables), las claves `import_invalid_json`, `import_invalid_format`, `import_confirm` (`{n}` operaciones) e `import_done`, y `sanitizeCapitalEvents()`.
 - **Fuente de los datos reales:** la hoja de Google "FINANZAS" del usuario (pestañas PATRIMONIO TOTAL, OBJETIVOS, INVERSIONES y EVOLUCION TOTAL), que compartió en la conversación del 11/12/2026, o leída con el conector de Google Drive si está disponible. El enlace y las cifras **no se copian** en este documento ni en ningún fichero que entre en git.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin servidor ni endpoints).
 
@@ -28,9 +28,9 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
 ```
-Donde haya Chromium: `node tests/finance/patrimony.test.js` y las tres suites de `tests/capital-history/`. Esperado: `journal.html` sin cambios, `JS SYNTAX OK` y todo con código 0. Si algo falla, **para**.
+Donde haya Chromium: `node tests/finance/patrimony.test.js` y las tres suites de `tests/capital-history/`. Esperado: `nummo.html` sin cambios, `JS SYNTAX OK` y todo con código 0. Si algo falla, **para**.
 
 ### Step 2 — Exportar Finanzas [AUTHOR]
 En `exportData()`, en el objeto `payload`, justo después de `    capitalEvents: capitalEvents.map(ev => ({ ...ev })),` añade:
@@ -157,20 +157,20 @@ private/
 ### Step 6 — Scripts que trabajan con los datos reales sin sacarlos del Mac [AUTHOR]
 Ninguno de estos scripts contiene cifras reales ni las imprime: solo dicen qué comprobación pasa o falla.
 
-**a) `tests/finance/calc.mjs`** — carga el bloque puro de `journal.html` en Node:
+**a) `tests/finance/calc.mjs`** — carga el bloque puro de `nummo.html` en Node:
 ```js
-// Carga el bloque FINANCE-CALC de journal.html en Node (sin navegador) y devuelve sus funciones.
+// Carga el bloque FINANCE-CALC de nummo.html en Node (sin navegador) y devuelve sus funciones.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export function loadFinanceCalc(file = path.join(ROOT, 'journal.html')) {
+export function loadFinanceCalc(file = path.join(ROOT, 'nummo.html')) {
   const html = fs.readFileSync(file, 'utf8');
   const a = html.indexOf('// ═══ FINANCE-CALC-START');
   const b = html.indexOf('// ═══ FINANCE-CALC-END');
-  if (a < 0 || b < a) throw new Error('No encuentro el bloque FINANCE-CALC en journal.html');
+  if (a < 0 || b < a) throw new Error('No encuentro el bloque FINANCE-CALC en nummo.html');
   const block = html.slice(a, b);
   const names = [...block.matchAll(/function\s+((?:fin\w+)|parseMoneyInput)\s*\(/g)].map(m => m[1]);
   const ctx = {};
@@ -323,7 +323,7 @@ cd ~/Documents/VSCODE/tradingjournal
 git status --short
 git diff --stat
 ```
-Esperado: solo `journal.html`, `.gitignore`, `tests/finance/` y `docs/`; nada bajo `private/`.
+Esperado: solo `nummo.html`, `.gitignore`, `tests/finance/` y `docs/`; nada bajo `private/`.
 
 ## Después de la iteración (lo hace el usuario)
 Abrir la app en su navegador, pulsar **Importar** y elegir `private/finanzas-import.json`. La confirmación dirá que Trading no se modifica. Después, Finanzas > Patrimonio muestra sus meses.

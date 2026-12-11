@@ -54,7 +54,7 @@ async function guard(id, fn) {
 
   // ── AC-UC14-4 ──
   await guard('AC-UC14-4', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'journal.html'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'nummo.html'), 'utf8');
     const bad = [/I18N\.en\b/, /'en-US'/, /lang\s*===\s*'en'/, /applyLanguage\(\s*'/, /lang-btn/, /tradelog_lang/].filter(re => re.test(src)).map(String);
     const p = await open();
     const info = await p.evaluate(() => ({ keys: Object.keys(I18N), fn: typeof applyLanguage, len: applyLanguage.length }));

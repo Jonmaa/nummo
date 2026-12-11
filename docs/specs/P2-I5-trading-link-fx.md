@@ -20,7 +20,7 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 
 ## Prerequisites
 - Las iteraciones 1 a 4 están construidas, verificadas y commiteadas (`patrimony`, `backup`, `accounts` y `goals` en verde; `reconcile.mjs --section all` con `0 FAIL` en el Mac).
-- Contexto de `journal.html` que se usa aquí (ya existe): `currentCapital()` (capital actual de Trading en $, Fase 1), `refreshApp()` (se ejecuta al abrir la app y tras cualquier cambio de Trading: guardar, editar o borrar un trade, guardar o borrar un cambio de capital, importar), `fmt()`, `formatDate()`, `toDateStr()`, `finance` (con `fx` ya saneado por `finSanitize`), `finMutate()`, `renderFinance()`, `renderPatrimony()`, `finCellHtml(acc, key, cur)`, `startNextFinanceMonth()`, `finStartMonthTarget()`, `finCurrentMonthKey()`, `finMonthName()`, `renderFinanceAccountsList()`, `finIsDate()`, `masked()`, `i18n()`, y las clases `.fin-account-item`, `.btn-ghost`, `.fin-cell`.
+- Contexto de `nummo.html` que se usa aquí (ya existe): `currentCapital()` (capital actual de Trading en $, Fase 1), `refreshApp()` (se ejecuta al abrir la app y tras cualquier cambio de Trading: guardar, editar o borrar un trade, guardar o borrar un cambio de capital, importar), `fmt()`, `formatDate()`, `toDateStr()`, `finance` (con `fx` ya saneado por `finSanitize`), `finMutate()`, `renderFinance()`, `renderPatrimony()`, `finCellHtml(acc, key, cur)`, `startNextFinanceMonth()`, `finStartMonthTarget()`, `finCurrentMonthKey()`, `finMonthName()`, `renderFinanceAccountsList()`, `finIsDate()`, `masked()`, `i18n()`, y las clases `.fin-account-item`, `.btn-ghost`, `.fin-cell`.
 - **Servicio de tipos de cambio:** `https://api.frankfurter.dev/v2/rate/usd/eur` (tipos de referencia del BCE, gratuito y sin clave). Respuesta esperada: `{ "date": "AAAA-MM-DD", "base": "USD", "quote": "EUR", "rate": <número> }`. El BCE publica en días laborables hacia las 16:00 CET; en fin de semana el servicio devuelve el último día laborable.
 - **Regla del mes en curso:** el valor de la cuenta vinculada solo se escribe en el mes en curso cuando ese mes ya tiene algún valor en otra cuenta (por ejemplo, tras "Empezar <mes>"). Así la vinculación nunca crea un mes con solo esa cuenta, que se vería como una caída del patrimonio.
 - Aislamiento entre tenants: no aplica (app local de un solo usuario, sin servidor ni endpoints).
@@ -31,8 +31,8 @@ La iteración 0 (`P2-I0-spanish-only.md`) deja `const lang = 'es'` y quita todo 
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
 git status --short
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
-grep -c "fetch(" journal.html
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+grep -c "fetch(" nummo.html
 ```
 Donde haya Chromium: las cuatro suites de `tests/finance/` (`patrimony`, `backup`, `accounts`, `goals`) y las tres de `tests/capital-history/`. Esperado: todo en verde; anota el número de `fetch(` (hoy solo la conversión de capturas, `fetch(dataUrl)`). Si algo falla, **para**.
 
@@ -224,9 +224,9 @@ Qué no debe pasar: sin ninguna cuenta vinculada no se llama nunca a `fetchUsdEu
 ### Step 5 — Sintaxis [EXECUTE]
 ```bash
 cd ~/Documents/VSCODE/tradingjournal
-node -e "const fs=require('fs');const c=fs.readFileSync('journal.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
-grep -n "fetch(" journal.html
-grep -c "api.frankfurter.dev" journal.html
+node -e "const fs=require('fs');const c=fs.readFileSync('nummo.html','utf8');const m=c.match(/<script>([\s\S]*)<\/script>/);new Function(m[1]);console.log('JS SYNTAX OK')"
+grep -n "fetch(" nummo.html
+grep -c "api.frankfurter.dev" nummo.html
 ```
 Esperado: `JS SYNTAX OK`; dos `fetch(` (la conversión de capturas y `fetch(FX_URL, …)`); la URL del servicio aparece una sola vez (en `FX_URL`).
 

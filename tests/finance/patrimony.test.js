@@ -10,7 +10,7 @@ const { launch, openFinance, openApp, snapshot, firstDiff, assert, finish, watch
 const GOLD_NONE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'golden-acbd4c9-none.json'), 'utf8'));
 const GOLD_EVENTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'golden-acbd4c9-events.json'), 'utf8'));
 const FIXTURE_ACBD = fs.readFileSync(path.join(__dirname, 'fixtures', 'journal.acbd4c9.html'), 'utf8');
-const JOURNAL = fs.readFileSync(path.resolve(process.env.JOURNAL_FILE || path.join(lib.ROOT, 'journal.html')), 'utf8');
+const JOURNAL = fs.readFileSync(path.resolve(process.env.JOURNAL_FILE || path.join(lib.ROOT, 'nummo.html')), 'utf8');
 
 // ── ayudas de página ──
 const rowSel = { liquidity: 'tr.fin-total-row[data-group="liquidity"]', investments: 'tr.fin-total-row[data-group="investments"]', debt: 'tr.fin-total-row[data-group="debt"]' };

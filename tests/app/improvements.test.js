@@ -57,7 +57,7 @@ async function guard(id, fn) { try { await fn(); } catch (e) { assert(id, false,
       const scrolls = (e) => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (['auto', 'scroll', 'hidden'].includes(cs.overflowX) || cs.position === 'fixed') return true; } return false; };
       const wider = [...document.querySelectorAll('body *')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().right > innerWidth + 0.5 && !scrolls(e));
       const hdr = document.querySelector('.header').getBoundingClientRect();
-      const hdrBtns = [...document.querySelectorAll('.header button, .header label.btn')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.id || b.textContent.trim().slice(0, 12), left: r.left, right: r.right }; });
+      const hdrBtns = [...document.querySelectorAll('.header-meta > button, .header-meta > .backup-menu > button')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.id || b.textContent.trim().slice(0, 12), left: r.left, right: r.right }; });
       const navBtns = [...document.querySelectorAll('.tab-btn, #main-btn-finance, #main-btn-trading, .fin-tab-btn')].filter((b) => b.offsetParent !== null).map((b) => { const r = b.getBoundingClientRect(); return { id: b.id, left: r.left, right: r.right }; });
       return { scrollWidth: document.documentElement.scrollWidth, inner: innerWidth, widest: wider.slice(0, 3).map(sel), headerH: hdr.height, hdrBtns, navBtns };
     });
@@ -114,7 +114,7 @@ async function guard(id, fn) { try { await fn(); } catch (e) { assert(id, false,
     const p = track(await openScreen(browser, 'stats', 'trading', DESKTOP), 'stats-1280');
     const r = await p.evaluate(() => {
       const hdr = document.querySelector('.header').getBoundingClientRect();
-      const btns = [...document.querySelectorAll('.header button, .header label.btn')].map((b) => Math.round(b.getBoundingClientRect().top));
+      const btns = [...document.querySelectorAll('.header-meta > button, .header-meta > .backup-menu > button')].map((b) => Math.round(b.getBoundingClientRect().top));
       const groups = [...document.querySelectorAll('#tab-stats .stat-group')].map((g) => Math.round(g.getBoundingClientRect().top));
       const cols = getComputedStyle(document.querySelector('.perf-split')).gridTemplateColumns.split(' ').length;
       return { headerH: hdr.height, btnTops: btns, groupTops: groups, cols };

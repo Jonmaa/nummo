@@ -97,7 +97,7 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
   // ───────────── AC-UC06-4 ─────────────
   {
     const p = await open({});
-    const header = ['#btn-hide-balance', '#txt-export', '#txt-import'];
+    const header = ['#btn-hide-balance', '#btn-backup'];   // Exportar e Importar viven ahora en el menú «Copia de seguridad»
     const trading = ['#btn-new-trade', '#btn-journal', '#btn-stats', '#btn-calendar'];
     const inFin = { header: await Promise.all(header.map((s) => visible(p, s))), trading: await Promise.all(trading.map((s) => visible(p, s))) };
     await p.evaluate(() => toggleHideBalance());
@@ -172,7 +172,7 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
     const p = await open({});
     const heads = await p.$$eval('#fin-table-head th', (ths) => ths.map((t) => t.textContent.trim()));
     const labels = await p.$$eval('#fin-table-body tr', (trs) => trs.map((tr) => tr.children[0].textContent.trim()));
-    const expectHeads = ['Cuenta', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const expectHeads = ['Cuenta (€)', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     const expectRows = ['Liquidez', 'Banco Uno', 'Efectivo bróker', 'Efectivo', 'Total Liquidez', 'Inversiones', 'Oro físico', 'Fondo indexado', 'Cripto', 'Total Inversiones',
       'Deuda', 'Préstamo coche', 'Total Deuda', 'Patrimonio total', 'Incremento'];
     const year = await txt(p, '#fin-year-label');
@@ -200,13 +200,13 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
         res.push([mode, v, await finBank(p, '2026-04'), await txt(p, cell)]);
       }
     }
-    const allOk = res.every(([, , val, shown]) => val === 1234.56 && shown === '1.234,56 €');
+    const allOk = res.every(([, , val, shown]) => val === 1234.56 && shown === '1.234,56');   // la tabla ya no repite «€» en cada celda
     await typeAndEscape(p, cell, '99');
     const afterEsc = [await finBank(p, '2026-04'), await txt(p, cell), await p.$$eval('.fin-cell-input', (l) => l.length)];
     await typeAndEnter(p, cell, '');
     const afterClear = [await p.evaluate(() => finance.months['2026-04']), await txt(p, cell)];
     const parsed = await p.evaluate(() => ['1.000.000,50', '6 000', '-150', '€1,234.56', '0,1'].map(parseMoneyInput));
-    assert('AC-UC07-2', allOk && afterEsc[0] === 1234.56 && afterEsc[1] === '1.234,56 €' && afterEsc[2] === 0
+    assert('AC-UC07-2', allOk && afterEsc[0] === 1234.56 && afterEsc[1] === '1.234,56' && afterEsc[2] === 0
       && afterClear[0] == null && afterClear[1] === '—'
       && JSON.stringify(parsed) === JSON.stringify([1000000.5, 6000, -150, 1234.56, 0.1]) && noErrors(p), { res, afterEsc, afterClear, parsed });
     await close(p);
@@ -229,7 +229,7 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
       const rawAfter = await lsRaw(p, 'tradelog_finance');
       await p.press(`${cell} input.fin-cell-input`, 'Escape'); await sleep(p);
       const shown = await txt(p, cell);
-      if (!(st.open && st.red && st.msg === expectMsg && st.bank === 900 && rawBefore === rawAfter && shown === '900,00 €')) fails.push({ v, st, expectMsg, shown, same: rawBefore === rawAfter });
+      if (!(st.open && st.red && st.msg === expectMsg && st.bank === 900 && rawBefore === rawAfter && shown === '900,00')) fails.push({ v, st, expectMsg, shown, same: rawBefore === rawAfter });
     }
     assert('AC-UC07-3', fails.length === 0 && noErrors(p), fails);
     await close(p);
@@ -245,9 +245,9 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
     const q = await openFinance(browser, { finance: { version: 1, accounts: [{ id: 'a', name: 'A', group: 'liquidity', linked: false }, { id: 'b', name: 'B', group: 'liquidity', linked: false }],
       months: { '2026-01': { a: 0.1, b: 0.2 } }, historyTotals: {}, goals: [], fx: null } });
     const small = [await txt(q, totCell('liquidity', 1)), await txt(q, patCell(1)), await q.evaluate(() => finMonthTotals(finance, '2026-01').patrimony)];
-    assert('AC-UC07-4', JSON.stringify(mar) === JSON.stringify(['1.200,00 €', '7.150,00 €', '400,00 €', '7.950,00 €'])
-      && JSON.stringify(jan) === JSON.stringify(['1.700,30 €', '7.800,00 €', '500,00 €', '9.000,30 €'])
-      && small[0] === '0,30 €' && small[1] === '0,30 €' && small[2] === 0.3, { mar, jan, small });
+    assert('AC-UC07-4', JSON.stringify(mar) === JSON.stringify(['1.200,00', '7.150,00', '400,00', '7.950,00'])
+      && JSON.stringify(jan) === JSON.stringify(['1.700,30', '7.800,00', '500,00', '9.000,30'])
+      && small[0] === '0,30' && small[1] === '0,30' && small[2] === 0.3, { mar, jan, small });
     await close(q);
   }
 
@@ -260,7 +260,7 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
     }
     const cashMar = await txt(p, accCell('cash', 3));
     const liqMar = await txt(p, totCell('liquidity', 3));
-    assert('AC-UC07-5', empties.every((t) => t === '—') && cashMar === '—' && liqMar === '1.200,00 €', { empties, cashMar, liqMar });
+    assert('AC-UC07-5', empties.every((t) => t === '—') && cashMar === '—' && liqMar === '1.200,00', { empties, cashMar, liqMar });
     await close(p);
   }
 
@@ -350,7 +350,7 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
     const expected = await i18nOf(p, 'storage_full_finance');
     const bank = await finBank(p, '2026-03');
     const shown = await txt(p, editCell('bank', '2026-03'));
-    assert('AC-UC07-10', dlg.messages.length === 1 && dlg.messages[0] === expected && bank === 900 && shown === '900,00 €', { dlg: dlg.messages, bank, shown });
+    assert('AC-UC07-10', dlg.messages.length === 1 && dlg.messages[0] === expected && bank === 900 && shown === '900,00', { dlg: dlg.messages, bank, shown });
     await close(p);
   }
 
@@ -374,7 +374,7 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
     const back = await txt(p, accCell('bank', 3));
     const backEditable = await p.$$eval('.fin-cell--editable', (l) => l.length > 0);
     assert('AC-UC07-11', stars === 32 && others.length === 0 && card === '***' && liqSub === 'Liquidez: ***' && incSub.startsWith('***') && liq === '15,09%' && incFeb === '+2,77%'
-      && editable === 0 && noInput && back === '900,00 €' && backEditable, { stars, others, card, liqSub, incSub, liq, incFeb, editable, noInput, back });
+      && editable === 0 && noInput && back === '900,00' && backEditable, { stars, others, card, liqSub, incSub, liq, incFeb, editable, noInput, back });
     await close(p);
   }
 
@@ -440,9 +440,9 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
     const red = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--red').trim());
     const rgbOf = (hex) => { const n = parseInt(hex.replace('#', ''), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
     const ok = act[0] === 'rgb(38, 38, 38)' && act[1] === 'rgb(201, 162, 75)' && ina[1] === 'rgb(92, 92, 92)'
-      && cellStyle[0].includes('IBM Plex Mono') && cellStyle[1] === 'right'
-      && totalRow[0] === '600' && totalRow[1] === 'rgb(26, 26, 26)'
-      && patRow[0] === 'rgb(201, 162, 75)' && patRow[1] === '700'
+      && cellStyle[0].includes('Manrope') && cellStyle[1] === 'right'   // estilo nuevo: cifras en la fuente del texto, totales sin fondo propio
+      && totalRow[0] === '700' && totalRow[1] === 'rgba(0, 0, 0, 0)'
+      && patRow[0] === 'rgb(237, 237, 237)' && patRow[1] === '800'
       && incPos[0] === rgbOf(green) && incNeg[0] === rgbOf(red)
       && future[0] === 'rgb(92, 92, 92)' && future[1] === 'default'
       && aprHead === 'rgb(201, 162, 75)' && sticky[0] === 'sticky';

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trading Diary — Journal del Trader</title>
+<title>nummo</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23121212' stroke='%23C9A24B' stroke-width='3.5'/><circle cx='32' cy='32' r='24' fill='none' stroke='%23C9A24B' stroke-opacity='0.5' stroke-width='1.2'/><path d='M22 44V20h3l14 19V20h3v24h-3L25 25v19z' fill='%23C9A24B'/><path d='M18 20h10M36 20h10M18 44h10' stroke='%23C9A24B' stroke-width='2'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,10 +37,15 @@
   /* ─── HEADER ─── */
   .header { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 0 2.5rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
   .logo { display: flex; align-items: center; gap: 10px; }
-  .logo-mark { width: 32px; height: 32px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-  .logo-mark svg { width: 18px; height: 18px; fill: var(--bg-primary); }
-  .logo-text { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; color: var(--text-primary); }
-  .logo-text span { color: var(--gold); }
+  .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -0.06em; color: var(--text-primary); line-height: 1; display: inline-flex; align-items: flex-end; }
+  .logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); margin: 0 0 3px 3px; box-shadow: 0 0 0 3px var(--gold-dim); }
+  .backup-menu { position: relative; display: flex; }
+  .backup-menu-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 50; width: 280px; max-width: calc(100vw - 2rem); background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+  .backup-menu-list[hidden] { display: none; }
+  .backup-menu-item { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 10px 12px; cursor: pointer; color: var(--text-primary); font-family: var(--sans); margin: 0; }
+  .backup-menu-item:hover, .backup-menu-item:focus-visible { background: var(--bg-hover); outline: none; }
+  .backup-menu-title { font-size: 13px; font-weight: 600; }
+  .backup-menu-hint { font-size: 11px; color: var(--text-secondary); }
   .header-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 16px; }
 
   /* ─── NAVIGATION TABS ─── */
@@ -66,22 +72,39 @@
   .fin-toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .fin-empty { background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; color: var(--text-secondary); font-size: 13px; margin-bottom: 1rem; }
   .fin-edit-error { color: var(--red); font-size: 12px; min-height: 18px; margin-bottom: 6px; }
-  .fin-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-  .fin-table th { padding: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); background: var(--bg-secondary); border-bottom: 1px solid var(--border); text-align: right; }
+  /* Tablas de Finanzas: menos ruido. Sin "€" por celda, cifras en la fuente del texto, el mes actual resaltado. */
+  .fin-table { width: 100%; border-collapse: separate; border-spacing: 0; white-space: nowrap; }
+  .fin-table th { padding: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-card); border-bottom: 1px solid var(--border); text-align: right; }
+  .fin-table .fin-col-current { background-color: rgba(201,162,75,0.07); }
   .fin-table th.fin-col-current { color: var(--gold); }
-  .fin-table td { padding: 9px 12px; font-size: 12px; border-bottom: 1px solid var(--border-subtle); text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 96px; }
-  .fin-table .fin-col-account { position: sticky; left: 0; z-index: 1; text-align: left; font-family: var(--sans); font-size: 13px; background: var(--bg-card); min-width: 170px; }
-  .fin-table th.fin-col-account { background: var(--bg-secondary); }
-  .fin-group-row td { background: var(--bg-card); color: var(--text-secondary); font-family: var(--sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: left; padding-top: 16px; }
-  .fin-total-row td, .fin-total-row td.fin-col-account { font-weight: 600; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
-  .fin-patrimony-row td, .fin-patrimony-row td.fin-col-account { color: var(--gold); font-weight: 700; background: var(--bg-secondary); border-top: 1px solid var(--border); }
+  .fin-table td { padding: 11px 12px; font-size: 13px; color: #B5B5B5; border-bottom: 1px solid var(--border-subtle); text-align: right; font-family: var(--sans); font-variant-numeric: tabular-nums; min-width: 92px; }
+  .fin-table td.fin-col-current { color: var(--text-primary); font-weight: 600; }
+  .fin-table .fin-col-account { position: sticky; left: 0; z-index: 1; text-align: left; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--text-primary); background: var(--bg-card); min-width: 170px; }
+  .fin-table th.fin-col-account { background: var(--bg-card); font-weight: 600; color: var(--text-muted); }
+  .fin-table tbody tr:hover td { background-color: #1C1C1C; }
+  .fin-table tbody tr:hover td.fin-col-current { background-color: rgba(201,162,75,0.11); }
+  .fin-group-row td { background: var(--bg-card); color: var(--text-secondary); font-family: var(--sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; text-align: left; padding-top: 22px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .fin-table tbody tr.fin-group-row:hover td { background: var(--bg-card); }
+  .fin-total-row td { font-weight: 700; color: var(--text-secondary); border-top: 1px solid var(--border); }
+  .fin-total-row td.fin-col-current { color: var(--gold); }
+  .fin-total-row td.fin-col-account { color: var(--text-secondary); }
+  .fin-patrimony-row td { color: var(--text-primary); font-weight: 800; font-size: 14px; border-top: 2px solid var(--border); padding-top: 14px; padding-bottom: 14px; }
+  .fin-patrimony-row td.fin-col-account { color: var(--text-primary); font-size: 13px; }
+  .fin-patrimony-row td.fin-col-current { color: var(--gold); }
+  .fin-increment-row td { font-size: 12px; font-weight: 600; }
+  .fin-increment-row td.fin-col-account { color: var(--text-secondary); }
   .fin-increment-row td.positive { color: var(--green); }
   .fin-increment-row td.negative { color: var(--red); }
+  .fin-cell--small { color: var(--text-muted) !important; }
   .fin-cell--editable { cursor: text; }
-  .fin-cell--editable:hover { background: var(--bg-hover); }
-  .fin-cell--future { color: var(--text-muted); cursor: default; }
-  .fin-cell-empty { color: var(--text-muted); }
-  .fin-cell-input { width: 100%; min-width: 84px; background: var(--bg-secondary); border: 1px solid var(--gold); border-radius: 6px; padding: 4px 6px; color: var(--text-primary); font-family: var(--mono); font-size: 12px; text-align: right; outline: none; }
+  .fin-cell--editable:hover { background-color: var(--bg-hover) !important; }
+  .fin-table td.fin-cell--future { color: var(--text-muted); cursor: default; }
+  .fin-cell-empty { color: #3A3A3A; }
+  .fin-delete-month { color: var(--text-secondary); }
+  .fin-delete-month:hover { color: var(--red); border-color: rgba(199,84,80,0.5); }
+  .fin-link-tag { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 600; color: var(--gold); border: 1px solid rgba(201,162,75,0.4); border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
+  .fin-table-unit { font-size: 11px; color: var(--text-muted); }
+  .fin-cell-input { width: 100%; min-width: 84px; background: var(--bg-secondary); border: 1px solid var(--gold); border-radius: 6px; padding: 4px 6px; color: var(--text-primary); font-family: var(--sans); font-size: 13px; text-align: right; outline: none; }
   .fin-cell-input--error { border-color: var(--red); }
 
   .fin-chart { width: 100%; height: 300px; display: block; margin-top: 12px; }
@@ -89,17 +112,29 @@
   .fin-account-item { display: grid; grid-template-columns: 1fr 170px 160px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
   .fin-account-add { display: grid; grid-template-columns: 1fr 170px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
   .fin-account-add { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-  .fin-year-row td { background: var(--bg-secondary); color: var(--text-primary); font-family: var(--sans); font-weight: 700; text-align: left; }
-  .fin-year-summary { font-family: var(--mono); font-weight: 500; color: var(--text-secondary); margin-left: 12px; }
+  .fin-year-row td { background: var(--bg-card); color: var(--text-primary); font-family: var(--sans); font-size: 15px; font-weight: 800; text-align: left; padding-top: 22px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .fin-table tbody tr.fin-year-row:hover td { background: var(--bg-card); }
+  .fin-year-summary { font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-left: 12px; }
+  .fin-evolution-table td.fin-evo-amount { color: var(--text-primary); font-weight: 600; }
   .fin-evolution-table td.positive { color: var(--green); }
   .fin-evolution-table td.negative { color: var(--red); }
-  .fin-inv-row { display: grid; grid-template-columns: minmax(140px, 1.2fr) 2fr 130px 80px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+  .fin-inv-layout { display: flex; flex-wrap: wrap; align-items: center; gap: 2.5rem; }
+  .fin-inv-chart { flex: 0 0 260px; display: flex; justify-content: center; }
+  .fin-inv-list { flex: 1 1 360px; min-width: 0; }
+  .fin-inv-month { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+  .fin-donut { width: 260px; height: 260px; display: block; }
+  .fin-donut-arc { transition: opacity 0.15s; }
+  .fin-donut:hover .fin-donut-arc { opacity: 0.45; }
+  .fin-donut .fin-donut-arc:hover { opacity: 1; }
+  .fin-donut-total { fill: var(--text-primary); font-family: var(--sans); font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .fin-donut-label { fill: var(--text-secondary); font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .fin-inv-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 10px; vertical-align: 0; flex-shrink: 0; }
+  .fin-inv-name { display: flex; align-items: center; font-weight: 600; }
+  .fin-inv-row { display: grid; grid-template-columns: minmax(140px, 1fr) 140px 90px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
   .fin-inv-row--head { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
   .fin-inv-row--zero { opacity: 0.55; }
   .fin-inv-row--total { font-weight: 700; border-bottom: none; border-top: 1px solid var(--border); }
-  .fin-inv-amount, .fin-inv-pct { font-family: var(--mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
-  .fin-inv-bar { height: 8px; background: var(--bg-hover); border-radius: 4px; overflow: hidden; }
-  .fin-inv-bar-fill { height: 100%; background: var(--gold); border-radius: 4px; }
+  .fin-inv-amount, .fin-inv-pct { font-family: var(--sans); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
   .fin-goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.5rem; }
   .fin-goal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow); }
   .fin-goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -115,12 +150,10 @@
   .fin-goal-card--done .fin-goal-pct { color: var(--green); }
   .fin-goal-card--done .fin-goal-bar-fill { background: var(--green); }
   .fin-goal-chart { height: 200px; }
-  .fin-fx-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); font-family: var(--mono); margin-bottom: 10px; }
+  .fin-fx-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); font-family: var(--sans); margin-bottom: 10px; }
+  .fin-table .fin-col-account.fin-cell-empty { color: var(--text-muted); font-weight: 500; }
   .fin-fx-status--warn { color: var(--gold); }
   .fin-fx-btn { padding: 4px 10px; font-size: 11px; }
-  .fin-cell--linked { color: var(--text-secondary); cursor: default; }
-  .fin-link-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); white-space: nowrap; cursor: pointer; }
-  .fin-link-toggle input { accent-color: var(--gold); cursor: pointer; }
 
   /* ─── STATS TOOLBAR / MODE TOGGLE ─── */
   .stats-toolbar { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
@@ -269,8 +302,7 @@
     .header-meta { display: contents; }
     .header-meta > #currentDate { order: 1; margin-left: auto; font-size: 10px; text-align: right; white-space: nowrap; }
     .header-meta::before { content: ''; order: 2; flex-basis: 100%; height: 0; }   /* salto: los botones van en la segunda fila */
-    .header-meta > .btn, .header-meta > label.btn { order: 3; }
-    .header-meta > #btn-optimize-images .btn-label { display: none; }
+    .header-meta > .btn, .header-meta > label.btn, .header-meta > .backup-menu { order: 3; }
     .container { padding: 1rem 1rem 3rem; }
     .tab-nav, .main-nav, .fin-tab-nav { flex-wrap: wrap; gap: 6px; }
     .tab-btn, .fin-tab-btn { padding: 8px 12px; font-size: 13px; }
@@ -303,8 +335,7 @@
     .fin-goals-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .fin-goal-card { padding: 1.25rem; }
     .fin-inv-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; }
-    .fin-inv-row > .fin-inv-bar { grid-column: 1 / -1; grid-row: 2; }
-    .fin-inv-row--head > span:nth-child(2), .fin-inv-row--total > span:nth-child(2) { display: none; }
+    .fin-inv-chart { flex-basis: 100%; }
     .fin-account-item, .fin-account-add { grid-template-columns: minmax(0, 1fr); }
     .fin-chart { height: 240px; }
   }
@@ -314,21 +345,28 @@
 
 <header class="header">
   <div class="logo">
-    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M3 17l4-8 4 4 4-6 4 10H3z"/></svg></div>
-    <span class="logo-text">Trading <span>Diary</span></span>
+    <span class="logo-text" aria-label="nummo">nummo<span class="logo-dot" aria-hidden="true"></span></span>
   </div>
   <div class="header-meta">
     <button class="btn btn-ghost" id="btn-hide-balance" style="padding:6px 10px; font-size:11px; display:flex; align-items:center;" onclick="toggleHideBalance()" title="Ocultar balance" aria-label="Ocultar balance" aria-pressed="false">
       <span id="hide-balance-icon" style="display:flex; align-items:center;"></span>
     </button>
-    <button class="btn btn-ghost" style="padding:6px 12px; font-size:11px;" onclick="exportData()">⬇ <span class="btn-label" id="txt-export">Exportar</span></button>
-    <label class="btn btn-ghost" style="padding:6px 12px; font-size:11px; cursor:pointer; margin:0;">
-      ⬆ <span class="btn-label" id="txt-import">Importar</span>
-      <input type="file" accept="application/json" style="display:none;" onchange="importData(event)">
-    </label>
-    <button class="btn btn-ghost" id="btn-optimize-images" style="padding:6px 12px; font-size:11px;" onclick="optimizeStoredImages()" title="Recomprime las capturas ya guardadas para liberar espacio" aria-label="Optimizar imágenes">
-      🗜 <span class="btn-label" id="txt-optimize-images">Optimizar imágenes</span>
-    </button>
+    <div class="backup-menu" id="backup-menu">
+      <button class="btn btn-ghost" id="btn-backup" style="padding:6px 12px; font-size:11px;" onclick="toggleBackupMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="backup-menu-list">
+        <span class="btn-label" id="txt-backup">Copia de seguridad</span> <span aria-hidden="true">▾</span>
+      </button>
+      <div class="backup-menu-list" id="backup-menu-list" role="menu" hidden>
+        <button class="backup-menu-item" role="menuitem" id="btn-export" onclick="closeBackupMenu(); exportData()">
+          <span class="backup-menu-title" id="txt-export">Descargar copia</span>
+          <span class="backup-menu-hint" id="txt-export-hint">Trading y Finanzas en un archivo .json</span>
+        </button>
+        <label class="backup-menu-item" role="menuitem" tabindex="0" id="btn-import" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.querySelector('input').click(); }">
+          <span class="backup-menu-title" id="txt-import">Restaurar desde archivo…</span>
+          <span class="backup-menu-hint" id="txt-import-hint">Sustituye los datos actuales (pide confirmación)</span>
+          <input type="file" id="import-file" accept="application/json" style="display:none;" onchange="closeBackupMenu(); importData(event)">
+        </label>
+      </div>
+    </div>
     <span id="currentDate">—</span>
   </div>
 </header>
@@ -336,15 +374,15 @@
 <div class="container">
 
   <div class="main-nav" id="main-nav" role="tablist">
-    <button class="main-nav-btn" id="main-btn-finance" role="tab" aria-selected="false" onclick="switchMainTab('finance')">💼 Finanzas</button>
-    <button class="main-nav-btn active" id="main-btn-trading" role="tab" aria-selected="true" onclick="switchMainTab('trading')">📈 Trading</button>
+    <button class="main-nav-btn" id="main-btn-finance" role="tab" aria-selected="false" onclick="switchMainTab('finance')">Finanzas</button>
+    <button class="main-nav-btn active" id="main-btn-trading" role="tab" aria-selected="true" onclick="switchMainTab('trading')">Trading</button>
   </div>
 
   <div id="area-trading" class="main-area active">
   <div class="tab-nav" role="tablist">
-    <button class="tab-btn active" id="btn-journal" role="tab" aria-selected="true" onclick="switchTab('journal')">📖 Historial</button>
-    <button class="tab-btn" id="btn-stats" role="tab" aria-selected="false" onclick="switchTab('stats')">📊 Rendimiento</button>
-    <button class="tab-btn" id="btn-calendar" role="tab" aria-selected="false" onclick="switchTab('calendar')">📅 Calendario</button>
+    <button class="tab-btn active" id="btn-journal" role="tab" aria-selected="true" onclick="switchTab('journal')">Historial</button>
+    <button class="tab-btn" id="btn-stats" role="tab" aria-selected="false" onclick="switchTab('stats')">Rendimiento</button>
+    <button class="tab-btn" id="btn-calendar" role="tab" aria-selected="false" onclick="switchTab('calendar')">Calendario</button>
   </div>
 
   <!-- PESTAÑA 1: HISTORIAL -->
@@ -498,10 +536,10 @@
 
   <div id="area-finance" class="main-area">
     <div class="tab-nav fin-tab-nav" role="tablist">
-      <button class="fin-tab-btn active" id="fin-btn-patrimony" role="tab" aria-selected="true" onclick="switchFinanceTab('patrimony')">🏦 Patrimonio</button>
-      <button class="fin-tab-btn" id="fin-btn-evolution" role="tab" aria-selected="false" onclick="switchFinanceTab('evolution')">⏳ Evolución</button>
-      <button class="fin-tab-btn" id="fin-btn-investments" role="tab" aria-selected="false" onclick="switchFinanceTab('investments')">🥧 Inversiones</button>
-      <button class="fin-tab-btn" id="fin-btn-goals" role="tab" aria-selected="false" onclick="switchFinanceTab('goals')">🎯 Objetivos</button>
+      <button class="fin-tab-btn active" id="fin-btn-patrimony" role="tab" aria-selected="true" onclick="switchFinanceTab('patrimony')">Patrimonio</button>
+      <button class="fin-tab-btn" id="fin-btn-evolution" role="tab" aria-selected="false" onclick="switchFinanceTab('evolution')">Evolución</button>
+      <button class="fin-tab-btn" id="fin-btn-investments" role="tab" aria-selected="false" onclick="switchFinanceTab('investments')">Inversiones</button>
+      <button class="fin-tab-btn" id="fin-btn-goals" role="tab" aria-selected="false" onclick="switchFinanceTab('goals')">Objetivos</button>
     </div>
 
     <!-- FINANZAS · PATRIMONIO -->
@@ -531,13 +569,13 @@
         </div>
         <div class="fin-toolbar-actions" id="fin-toolbar-actions">
           <button class="btn btn-ghost" id="fin-manage-accounts" onclick="openFinanceAccounts()">⚙ Gestionar cuentas</button>
+          <button class="btn btn-ghost fin-delete-month" id="fin-delete-month" style="display:none;" onclick="deleteLatestFinanceMonth()"></button>
           <button class="btn btn-ghost" id="fin-start-month" style="display:none;" onclick="startNextFinanceMonth()"></button>
         </div>
       </div>
       <div class="fin-fx-status" id="fin-fx-status" style="display:none;">
         <span id="fin-fx-status-text"></span>
         <button class="btn btn-ghost fin-fx-btn" id="fin-fx-retry" style="display:none;" onclick="retryUsdEurRate()">Reintentar</button>
-        <button class="btn btn-ghost fin-fx-btn" id="fin-fx-manual" onclick="enterManualUsdEurRate()">Tipo manual</button>
       </div>
       <div class="fin-empty" id="fin-empty" style="display:none;"></div>
       <div class="fin-edit-error" id="fin-edit-error" role="alert"></div>
@@ -567,10 +605,13 @@
     <div id="fin-tab-investments" class="fin-tab-content">
       <div class="fin-toolbar">
         <div class="panel-title" id="fin-investments-title">Reparto de inversiones</div>
-        <select class="form-select" id="fin-inv-month" onchange="setFinanceInvestmentsMonth(this.value)"></select>
+        <div class="fin-inv-month" id="fin-inv-month"></div>
       </div>
       <div class="panel-card">
-        <div id="fin-inv-list"></div>
+        <div class="fin-inv-layout" id="fin-inv-layout">
+          <div class="fin-inv-chart" id="fin-inv-chart"></div>
+          <div class="fin-inv-list" id="fin-inv-list"></div>
+        </div>
         <div class="fin-empty" id="fin-inv-empty" style="display:none; margin:0;"></div>
       </div>
     </div>
@@ -816,9 +857,12 @@ const lang = 'es';
 
 const I18N = {
   es: {
-    app_title: "Trading Diary — Journal del Trader",
-    export: "Exportar",
-    import: "Importar",
+    app_title: "nummo",
+    backup: "Copia de seguridad",
+    export: "Descargar copia",
+    export_hint: "Trading y Finanzas en un archivo .json",
+    import: "Restaurar desde archivo…",
+    import_hint: "Sustituye los datos actuales (pide confirmación)",
     tab_journal: "Historial",
     tab_stats: "Rendimiento",
     tab_calendar: "Calendario",
@@ -837,8 +881,10 @@ const I18N = {
     fin_card_increment: "Incremento mensual",
     fin_card_increment_sub: "{amount} respecto a {month}",
     fin_no_group_accounts: "Sin cuentas",
-    fin_empty: "Todavía no hay datos de Finanzas. Usa «Importar» para cargar un backup o «Gestionar cuentas» para crear tus cuentas.",
+    fin_empty: "Todavía no hay datos de Finanzas. Usa «Copia de seguridad › Restaurar desde archivo» para cargar una copia o «Gestionar cuentas» para crear tus cuentas.",
     fin_start_month: "Empezar {month}",
+    fin_delete_month: "Eliminar {month}",
+    fin_delete_month_confirm: "Se borrarán todos los importes de {month}. Los demás meses no cambian. ¿Continuar?",
     fin_start_month_hint: "Copia los saldos de {from} para que solo cambies lo que se ha movido",
     fin_edit_hint: "Haz clic para editar",
     fin_hidden_edit_hint: "Desactiva «Ocultar balance» para editar",
@@ -867,6 +913,7 @@ const I18N = {
     fin_col_change_pct: "Incremento %",
     fin_year_summary: "{year}: {amount} ({pct}) respecto a {from}",
     fin_investments_title: "Reparto de inversiones",
+    fin_inv_other: "Otras",
     fin_col_amount: "Importe",
     fin_col_share: "% del total",
     fin_total: "Total",
@@ -890,20 +937,18 @@ const I18N = {
     fin_goal_delete_hint: "Borrar objetivo",
     fin_goal_delete_confirm: "¿Borrar el objetivo «{name}»?",
     fin_goal_target_line: "Objetivo {amount}",
-    fin_link_label: "Vincular con Trading",
-    fin_link_confirm: "La cuenta «{name}» pasará a calcularse desde Trading: capital actual en $ × tipo USD→EUR del día. Su valor de {month} se sustituirá en cuanto el mes tenga datos; los meses anteriores no cambian. ¿Continuar?",
-    fin_fx_status: "🔗 {name} = {usd} × {rate} (tipo {source} del {date})",
+    fin_link_tag: "→ Trading",
+    fin_link_tag_hint: "Al cambiar su importe del último mes, se actualiza el capital de Trading (pasado a dólares)",
+    fin_push_info: "{name} actualiza el capital de Trading al cambiar su importe del último mes",
+    fin_push_done: "Capital de Trading actualizado: {name} {eur} ÷ {rate} = {usd}",
+    fin_push_same: "{name} {eur} ÷ {rate} = {usd}: el capital de Trading ya era ese",
+    fin_push_no_rate: "Trading aún no se ha actualizado con {name}: no se pudo obtener el tipo USD→EUR (sin conexión). Se hará solo al volver la conexión, o pulsa «Reintentar».",
+    fin_fx_status: "tipo USD→EUR {rate} ({source} del {date})",
     fin_fx_source_ecb: "BCE",
     fin_fx_source_manual: "manual",
     fin_fx_loading: "Obteniendo el tipo de cambio USD→EUR…",
     fin_fx_stale: "No se pudo obtener el tipo de hoy (sin conexión o servicio no disponible). Se usa el del {date}.",
-    fin_fx_none: "No hay tipo de cambio USD→EUR: introdúcelo a mano.",
-    fin_fx_waiting_month: "🔗 {name} se calculará desde Trading cuando empieces {month}.",
     fin_fx_refresh: "Reintentar",
-    fin_fx_manual: "Tipo manual",
-    fin_fx_manual_prompt: "Tipo USD→EUR (por ejemplo 0,92):",
-    fin_fx_invalid: "Tipo no válido: debe ser un número entre 0,5 y 2.",
-    fin_linked_hint: "Calculado desde Trading: {usd} × {rate}",
     your_trades: "Tus Operaciones",
     new_trade: "Nuevo Trade",
     th_date: "Fecha",
@@ -981,12 +1026,8 @@ const I18N = {
     storage_full_capital: "No se pudo guardar el capital inicial (almacenamiento lleno o bloqueado). El valor no se ha guardado.",
     storage_full_capital_events: "No se pudo guardar el cambio de capital (almacenamiento lleno o bloqueado). No se ha guardado.",
     remove_image_btn: "Quitar imagen",
-    optimize_images_btn: "Optimizar imágenes",
-    optimize_images_none: "No hay capturas guardadas para optimizar.",
-    optimize_images_confirm: "Se recomprimirán {n} capturas ya guardadas para liberar espacio. Esto reduce ligeramente su calidad visual pero siguen siendo perfectamente legibles. ¿Continuar?",
-    optimize_images_done: "Listo: se optimizaron {n} capturas y se liberaron aprox. {kb} KB de espacio.",
-    import_invalid_json: "El archivo no es un backup de Trading Diary válido (JSON inválido).",
-    import_invalid_format: "El archivo no tiene el formato esperado de un backup de Trading Diary.",
+    import_invalid_json: "El archivo no es una copia de seguridad de nummo válida (JSON inválido).",
+    import_invalid_format: "El archivo no tiene el formato esperado de una copia de seguridad de nummo.",
     import_confirm: "Se importarán {n} operaciones y sustituirán tu historial actual. ¿Continuar?",
     import_confirm_finance: "Se sustituirán tus datos de Finanzas por los del fichero ({accounts} cuentas, {months} meses con datos y {goals} objetivos). Trading no se modifica. ¿Continuar?",
     import_confirm_both: "Se importarán {n} operaciones y los datos de Finanzas del fichero ({accounts} cuentas, {months} meses con datos y {goals} objetivos), y sustituirán lo que tienes ahora en Trading y en Finanzas. ¿Continuar?",
@@ -1451,6 +1492,28 @@ function saveCapitalToStorage(value) {
   }
 }
 
+// ─── Menú "Copia de seguridad" (Descargar copia / Restaurar desde archivo) ───
+function toggleBackupMenu() {
+  const list = document.getElementById('backup-menu-list');
+  if (list.hidden) {
+    list.hidden = false;
+    document.getElementById('btn-backup').setAttribute('aria-expanded', 'true');
+    document.getElementById('btn-export').focus();
+  } else closeBackupMenu();
+}
+function closeBackupMenu() {
+  const list = document.getElementById('backup-menu-list');
+  if (list.hidden) return;
+  list.hidden = true;
+  document.getElementById('btn-backup').setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('mousedown', (e) => { const m = document.getElementById('backup-menu'); if (m && !m.contains(e.target)) closeBackupMenu(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const list = document.getElementById('backup-menu-list');
+  if (list && !list.hidden) { closeBackupMenu(); document.getElementById('btn-backup').focus(); }
+});
+
 async function exportData() {
   // Las capturas viven en IndexedDB para ahorrar espacio en el día a día,
   // pero el backup exportado debe ser un único JSON portable y autocontenido
@@ -1472,7 +1535,7 @@ async function exportData() {
   }
 
   const payload = {
-    app: 'Trading Diary',
+    app: 'nummo',
     exportedAt: new Date().toISOString(),
     initialCapital: initialCapital,
     capitalEvents: capitalEvents.map(ev => ({ ...ev })),
@@ -1484,7 +1547,7 @@ async function exportData() {
   const a = document.createElement('a');
   const stamp = toDateStr(new Date());
   a.href = url;
-  a.download = `trading-diary-backup-${stamp}.json`;
+  a.download = `nummo-copia-${stamp}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1837,6 +1900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }).finally(() => {
     applyLanguage();
     switchMainTab(mainTab, false);
+    setTimeout(() => { optimizeStoredImagesOnce().catch((e) => console.error('Fallo optimizando capturas guardadas:', e)); }, 1500);
   });
 });
 
@@ -1852,28 +1916,30 @@ function applyLanguage() {
 
 
   document.title = i18n('app_title');
+  document.getElementById('txt-backup').textContent = i18n('backup');
   document.getElementById('txt-export').textContent = i18n('export');
+  document.getElementById('txt-export-hint').textContent = i18n('export_hint');
   document.getElementById('txt-import').textContent = i18n('import');
-  document.getElementById('txt-optimize-images').textContent = i18n('optimize_images_btn');
+  document.getElementById('txt-import-hint').textContent = i18n('import_hint');
   document.getElementById('txt-remove-image').textContent = i18n('remove_image_btn');
   document.getElementById('history-filter-btn-all').textContent = i18n('filter_all');
   document.getElementById('history-filter-btn-open').textContent = i18n('filter_open');
   document.getElementById('history-filter-btn-closed').textContent = i18n('filter_closed');
   document.getElementById('history-search').placeholder = i18n('search_placeholder');
   document.getElementById('history-search').setAttribute('aria-label', i18n('search_label'));
-  document.getElementById('btn-journal').textContent = '📖 ' + i18n('tab_journal');
-  document.getElementById('btn-stats').textContent = '📊 ' + i18n('tab_stats');
-  document.getElementById('btn-calendar').textContent = '📅 ' + i18n('tab_calendar');
-  document.getElementById('main-btn-finance').textContent = '💼 ' + i18n('main_tab_finance');
-  document.getElementById('main-btn-trading').textContent = '📈 ' + i18n('main_tab_trading');
-  document.getElementById('fin-btn-patrimony').textContent = '🏦 ' + i18n('fin_tab_patrimony');
+  document.getElementById('btn-journal').textContent = i18n('tab_journal');
+  document.getElementById('btn-stats').textContent = i18n('tab_stats');
+  document.getElementById('btn-calendar').textContent = i18n('tab_calendar');
+  document.getElementById('main-btn-finance').textContent = i18n('main_tab_finance');
+  document.getElementById('main-btn-trading').textContent = i18n('main_tab_trading');
+  document.getElementById('fin-btn-patrimony').textContent = i18n('fin_tab_patrimony');
   document.getElementById('fin-label-patrimony').textContent = i18n('fin_row_patrimony');
   document.getElementById('fin-label-liquidity').textContent = i18n('fin_card_liquidity');
   document.getElementById('fin-label-increment').textContent = i18n('fin_card_increment');
   document.getElementById('fin-year-prev').setAttribute('aria-label', i18n('fin_prev_year'));
   document.getElementById('fin-year-next').setAttribute('aria-label', i18n('fin_next_year'));
-  document.getElementById('fin-btn-evolution').textContent = '⏳ ' + i18n('fin_tab_evolution');
-  document.getElementById('fin-btn-investments').textContent = '🥧 ' + i18n('fin_tab_investments');
+  document.getElementById('fin-btn-evolution').textContent = i18n('fin_tab_evolution');
+  document.getElementById('fin-btn-investments').textContent = i18n('fin_tab_investments');
   document.getElementById('fin-manage-accounts').textContent = '⚙ ' + i18n('fin_manage_accounts');
   document.getElementById('fin-evolution-title').textContent = i18n('fin_evolution_title');
   document.getElementById('fin-investments-title').textContent = i18n('fin_investments_title');
@@ -1882,7 +1948,7 @@ function applyLanguage() {
   document.getElementById('fin-new-account-name').placeholder = i18n('fin_account_name_placeholder');
   document.getElementById('fin-accounts-close').textContent = i18n('fin_close');
   if (document.getElementById('financeAccountsModal').classList.contains('open')) renderFinanceAccountsList();
-  document.getElementById('fin-btn-goals').textContent = '🎯 ' + i18n('fin_tab_goals');
+  document.getElementById('fin-btn-goals').textContent = i18n('fin_tab_goals');
   document.getElementById('fin-goals-title').textContent = i18n('fin_goals_title');
   document.getElementById('fin-new-goal').textContent = '＋ ' + i18n('fin_new_goal');
   document.getElementById('lbl-fin-goal-name').textContent = i18n('fin_goal_name');
@@ -1891,7 +1957,6 @@ function applyLanguage() {
   document.getElementById('fin-goal-cancel').textContent = i18n('cancel');
   document.getElementById('fin-goal-save').textContent = i18n('save');
   document.getElementById('fin-fx-retry').textContent = i18n('fin_fx_refresh');
-  document.getElementById('fin-fx-manual').textContent = i18n('fin_fx_manual');
   if (document.getElementById('financeGoalModal').classList.contains('open')) {
     document.getElementById('fin-goal-modal-title').textContent = i18n(editingGoalId ? 'fin_edit_goal' : 'fin_new_goal');
   }
@@ -2070,26 +2135,36 @@ function startNextFinanceMonth() {
   const t = finStartMonthTarget(finance);
   if (!t) return;
   const ok = finMutate(f => {
-    const copy = { ...f.months[t.from] };
-    f.accounts.filter(a => a.linked).forEach(a => { delete copy[a.id]; });   // la vinculada no se copia: la calcula la vinculación
-    f.months[t.to] = copy;
+    f.months[t.to] = { ...f.months[t.from] };
   });
-  if (ok) { financeYear = Number(t.to.slice(0, 4)); syncLinkedAccount(); renderFinance(); }
+  if (ok) { financeYear = Number(t.to.slice(0, 4)); renderFinance(); }
+}
+
+// Importe de tabla: dos decimales y sin "€" en cada celda (la cabecera ya dice que son euros).
+function fmtAmt(n) { return fmtEur(n).replace(/ €$/, ''); }
+function fmtAmtSigned(n) { return (n > 0 ? '+' : '') + fmtAmt(n); }
+function finColCls(key, cur) { return key === cur ? ' fin-col-current' : ''; }
+
+// "Eliminar <mes>": solo el mes más reciente con desglose (p. ej. uno empezado sin querer). Pide confirmación.
+function finDeletableMonth(fin) {
+  const latest = finLatestMonth(fin);
+  return latest && finHasBreakdown(fin, latest) ? latest : null;
+}
+function deleteLatestFinanceMonth() {
+  const key = finDeletableMonth(finance);
+  if (!key) return;
+  if (!confirm(i18n('fin_delete_month_confirm', { month: finMonthLabel(key, true) }))) return;
+  if (finMutate(f => { delete f.months[key]; })) renderFinance();
 }
 
 function finCellHtml(acc, key, cur) {
   const m = finance.months[key];
   const v = m && typeof m[acc.id] === 'number' ? m[acc.id] : null;
-  const text = v === null ? FIN_EMPTY_HTML : masked(fmtEur(v));
-  if (key > cur) return `<td class="fin-cell fin-cell--future" title="${escapeHtml(i18n('fin_future_hint'))}">${text}</td>`;
-  if (acc.linked && key === cur) {
-    const hint = finance.fx
-      ? i18n('fin_linked_hint', { usd: masked('$' + fmt(currentCapital())), rate: finFmtRate(finance.fx.rate) })
-      : i18n('fin_fx_none');
-    return `<td class="fin-cell fin-cell--linked" title="${escapeHtml(hint)}">🔗 ${text}</td>`;   // calculada: no se edita
-  }
-  if (hideBalance) return `<td class="fin-cell" title="${escapeHtml(i18n('fin_hidden_edit_hint'))}">${text}</td>`;   // no se edita lo que no se ve
-  return `<td class="fin-cell fin-cell--editable" data-account="${acc.id}" data-month="${key}" title="${escapeHtml(i18n('fin_edit_hint'))}" onmousedown="finCellMouseDown(event, this)">${text}</td>`;
+  const text = v === null ? FIN_EMPTY_HTML : masked(fmtAmt(v));
+  const extra = finColCls(key, cur) + (v !== null && Math.abs(v) < 10 ? ' fin-cell--small' : '');
+  if (key > cur) return `<td class="fin-cell fin-cell--future${extra}" title="${escapeHtml(i18n('fin_future_hint'))}">${text}</td>`;
+  if (hideBalance) return `<td class="fin-cell${extra}" title="${escapeHtml(i18n('fin_hidden_edit_hint'))}">${text}</td>`;   // no se edita lo que no se ve
+  return `<td class="fin-cell fin-cell--editable${extra}" data-account="${acc.id}" data-month="${key}" title="${escapeHtml(i18n('fin_edit_hint'))}" onmousedown="finCellMouseDown(event, this)">${text}</td>`;
 }
 
 function renderPatrimony() {
@@ -2128,6 +2203,10 @@ function renderPatrimony() {
   document.getElementById('fin-year-label').textContent = String(financeYear);
   document.getElementById('fin-year-prev').disabled = financeYear <= b.minY;
   document.getElementById('fin-year-next').disabled = financeYear >= b.maxY;
+  const delBtn = document.getElementById('fin-delete-month');
+  const delKey = finDeletableMonth(fin);
+  delBtn.style.display = delKey ? '' : 'none';
+  if (delKey) delBtn.textContent = i18n('fin_delete_month', { month: finMonthName(delKey) });
   const startBtn = document.getElementById('fin-start-month');
   const target = finStartMonthTarget(fin);
   startBtn.style.display = target ? '' : 'none';
@@ -2138,29 +2217,31 @@ function renderPatrimony() {
 
   // Tabla del año
   const months = Array.from({ length: 12 }, (_, i) => finMonthKey(financeYear, i));
-  document.getElementById('fin-table-head').innerHTML = `<tr><th class="fin-col-account">${i18n('fin_col_account')}</th>`
+  document.getElementById('fin-table-head').innerHTML = `<tr><th class="fin-col-account">${i18n('fin_col_account')} <span class="fin-table-unit">(€)</span></th>`
     + months.map((k, i) => `<th class="${k === cur ? 'fin-col-current' : ''}">${MONTH_NAMES_SHORT[lang][i]}</th>`).join('') + '</tr>';
+  const linkedAcc = finLinkedAccount();
   let rows = '';
   FIN_GROUPS.forEach(g => {
     const label = i18n('fin_group_' + g);
     rows += `<tr class="fin-group-row" data-group="${g}"><td colspan="13">${label}</td></tr>`;
     const accs = fin.accounts.filter(a => a.group === g);
-    if (!accs.length) rows += `<tr class="fin-account-row--none"><td class="fin-col-account fin-cell-empty">${i18n('fin_no_group_accounts')}</td>${months.map(() => '<td></td>').join('')}</tr>`;
+    if (!accs.length) rows += `<tr class="fin-account-row--none"><td class="fin-col-account fin-cell-empty">${i18n('fin_no_group_accounts')}</td>${months.map(k => `<td class="${finColCls(k, cur).trim()}"></td>`).join('')}</tr>`;
     accs.forEach(a => {
-      rows += `<tr class="fin-account-row" data-account="${a.id}"><td class="fin-col-account">${escapeHtml(a.name)}</td>${months.map(k => finCellHtml(a, k, cur)).join('')}</tr>`;
+      const tag = linkedAcc && linkedAcc.id === a.id ? ` <span class="fin-link-tag" title="${escapeHtml(i18n('fin_link_tag_hint'))}">${i18n('fin_link_tag')}</span>` : '';
+      rows += `<tr class="fin-account-row" data-account="${a.id}"><td class="fin-col-account">${escapeHtml(a.name)}${tag}</td>${months.map(k => finCellHtml(a, k, cur)).join('')}</tr>`;
     });
     rows += `<tr class="fin-total-row" data-group="${g}"><td class="fin-col-account">${escapeHtml(i18n('fin_total_of', { group: label }))}</td>`
-      + months.map(k => { const t = finMonthTotals(fin, k); return `<td>${t && t.breakdown ? masked(fmtEur(t[g])) : FIN_EMPTY_HTML}</td>`; }).join('') + '</tr>';
+      + months.map(k => { const t = finMonthTotals(fin, k); return `<td class="${finColCls(k, cur).trim()}">${t && t.breakdown ? masked(fmtAmt(t[g])) : FIN_EMPTY_HTML}</td>`; }).join('') + '</tr>';
   });
   rows += `<tr class="fin-patrimony-row"><td class="fin-col-account">${i18n('fin_row_patrimony')}</td>` + months.map(k => {
     const t = finMonthTotals(fin, k);
-    if (!t) return `<td>${FIN_EMPTY_HTML}</td>`;
-    return `<td${t.breakdown ? '' : ` title="${escapeHtml(i18n('fin_history_total_hint'))}"`}>${masked(fmtEur(t.patrimony))}</td>`;
+    if (!t) return `<td class="${finColCls(k, cur).trim()}">${FIN_EMPTY_HTML}</td>`;
+    return `<td class="${finColCls(k, cur).trim()}"${t.breakdown ? '' : ` title="${escapeHtml(i18n('fin_history_total_hint'))}"`}>${masked(fmtAmt(t.patrimony))}</td>`;
   }).join('') + '</tr>';
   rows += `<tr class="fin-increment-row"><td class="fin-col-account">${i18n('fin_row_increment')}</td>` + months.map(k => {
     const inc = finIncrement(fin, k);
-    if (!inc || inc.pct === null) return `<td>${FIN_EMPTY_HTML}</td>`;
-    return `<td class="${inc.pct > 0 ? 'positive' : (inc.pct < 0 ? 'negative' : '')}">${fmtPctFin(inc.pct, true)}</td>`;
+    if (!inc || inc.pct === null) return `<td class="${finColCls(k, cur).trim()}">${FIN_EMPTY_HTML}</td>`;
+    return `<td class="${(inc.pct > 0 ? 'positive' : (inc.pct < 0 ? 'negative' : '')) + finColCls(k, cur)}">${fmtPctFin(inc.pct, true)}</td>`;
   }).join('') + '</tr>';
   document.getElementById('fin-table-body').innerHTML = rows;
   renderFxStatus();
@@ -2206,11 +2287,13 @@ function startFinanceCellEdit(td) {
     }
     release();
     errorEl.textContent = '';
-    finMutate(f => {
+    const before = finance.months[key] && typeof finance.months[key][accountId] === 'number' ? finance.months[key][accountId] : null;
+    const saved = finMutate(f => {
       const mm = f.months[key] || (f.months[key] = {});
       if (next === null) delete mm[accountId]; else mm[accountId] = next;
       if (!Object.keys(mm).length) delete f.months[key];
     });
+    if (saved && (next !== before || fxState.pending)) pushLinkedToTrading(accountId, key, next).catch((e) => console.error('No se pudo actualizar el capital de Trading:', e));
     return true;
   };
   finActiveEdit = { input, commit };
@@ -2293,7 +2376,7 @@ function renderEvolution() {
   empty.textContent = i18n('fin_evolution_empty');
   drawFinanceLineChart(document.getElementById('fin-evolution-chart'), { points: series.map(s => ({ label: finShortMonthLabel(s.key), value: s.patrimony })) });
 
-  document.getElementById('fin-evolution-head').innerHTML = `<tr><th class="fin-col-account">${i18n('fin_col_month')}</th><th>${i18n('fin_col_patrimony')}</th><th>${i18n('fin_col_change')}</th><th>${i18n('fin_col_change_pct')}</th></tr>`;
+  document.getElementById('fin-evolution-head').innerHTML = `<tr><th class="fin-col-account">${i18n('fin_col_month')} <span class="fin-table-unit">(€)</span></th><th>${i18n('fin_col_patrimony')}</th><th>${i18n('fin_col_change')}</th><th>${i18n('fin_col_change_pct')}</th></tr>`;
   const years = [...new Set(series.map(s => Number(s.key.slice(0, 4))))].sort((a, b) => b - a);   // el año más reciente primero
   let rows = '';
   years.forEach(year => {
@@ -2303,38 +2386,79 @@ function renderEvolution() {
     series.filter(s => s.key.startsWith(`${year}-`)).forEach(s => {
       const inc = finIncrement(finance, s.key);
       const cls = inc && inc.delta !== 0 ? (inc.delta > 0 ? 'positive' : 'negative') : '';
-      rows += `<tr data-month="${s.key}"><td class="fin-col-account">${finMonthLabel(s.key)}</td><td>${masked(fmtEur(s.patrimony))}</td>`
-        + `<td class="${cls}">${inc ? masked(fmtEurSigned(inc.delta)) : FIN_EMPTY_HTML}</td>`
+      rows += `<tr data-month="${s.key}"><td class="fin-col-account">${finMonthLabel(s.key)}</td><td class="fin-evo-amount">${masked(fmtAmt(s.patrimony))}</td>`
+        + `<td class="${cls}">${inc ? masked(fmtAmtSigned(inc.delta)) : FIN_EMPTY_HTML}</td>`
         + `<td class="${cls}">${inc && inc.pct !== null ? fmtPctFin(inc.pct, true) : FIN_EMPTY_HTML}</td></tr>`;
     });
   });
   document.getElementById('fin-evolution-body').innerHTML = rows;
 }
 
-let financeInvMonth = null;
-function setFinanceInvestmentsMonth(key) { financeInvMonth = key; renderInvestments(); }
+// Colores del quesito: orden fijo por cuenta (el color sigue a la cuenta, no a su tamaño), validado
+// contra el fondo de las tarjetas. Más de 8 cuentas: las que sobran se agrupan en "Otras" (gris).
+const FIN_INV_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+const FIN_INV_OTHER = '#6b6b6b';
+function finInvColorMap(fin) {
+  const map = {};
+  fin.accounts.filter(a => a.group === 'investments').forEach((a, i) => { map[a.id] = i < FIN_INV_COLORS.length ? FIN_INV_COLORS[i] : null; });
+  return map;
+}
+// Donut en SVG: un arco por cuenta con 2 px de separación; al pasar el ratón, su nombre, importe y %.
+function finDonutSvg(slices, total) {
+  const size = 240, r = 92, sw = 34, c = 2 * Math.PI * r, gap = slices.length > 1 ? 2 : 0;
+  let offset = 0;
+  const arcs = slices.map(sl => {
+    const len = sl.value / total * c;
+    const dash = Math.max(0, len - gap);
+    const arc = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${sl.color}" stroke-width="${sw}" stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})" data-account="${sl.id}" class="fin-donut-arc"><title>${escapeHtml(sl.name)}: ${escapeHtml(masked(fmtEur(sl.value)))} (${fmtPctFin(sl.pct, false)})</title></circle>`;
+    offset += len;
+    return arc;
+  }).join('');
+  return `<svg class="fin-donut" viewBox="0 0 ${size} ${size}" role="img" aria-label="${escapeHtml(i18n('fin_investments_title'))}">`
+    + `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--bg-hover)" stroke-width="${sw}"></circle>${arcs}`
+    + `<text x="50%" y="47%" text-anchor="middle" class="fin-donut-total">${escapeHtml(masked(fmtEur(total)))}</text>`
+    + `<text x="50%" y="58%" text-anchor="middle" class="fin-donut-label">${escapeHtml(i18n('fin_total'))}</text></svg>`;
+}
+// Inversiones: solo el último mes con datos de inversión.
 function renderInvestments() {
   const months = finInvestmentMonths(finance);
-  if (!months.includes(financeInvMonth)) financeInvMonth = months[0] || null;
-  const sel = document.getElementById('fin-inv-month');
-  sel.innerHTML = months.map(k => `<option value="${k}"${k === financeInvMonth ? ' selected' : ''}>${finMonthLabel(k)}</option>`).join('');
-  sel.style.display = months.length ? '' : 'none';
+  const key = months[0] || null;
+  const monthEl = document.getElementById('fin-inv-month');
+  monthEl.textContent = key ? finMonthLabel(key) : '';
+  monthEl.style.display = key ? '' : 'none';
   const list = document.getElementById('fin-inv-list');
+  const chart = document.getElementById('fin-inv-chart');
+  const layout = document.getElementById('fin-inv-layout');
   const empty = document.getElementById('fin-inv-empty');
-  const data = financeInvMonth ? finInvestmentShares(finance, financeInvMonth) : null;
+  const data = key ? finInvestmentShares(finance, key) : null;
   if (!data || finCents(data.total) <= 0) {
-    list.innerHTML = '';
+    list.innerHTML = ''; chart.innerHTML = '';
+    layout.style.display = 'none';
     empty.style.display = 'block';
     empty.textContent = i18n('fin_investments_empty');
     return;
   }
+  layout.style.display = '';
   empty.style.display = 'none';
-  const head = `<div class="fin-inv-row fin-inv-row--head"><span>${i18n('fin_col_account')}</span><span></span><span class="fin-inv-amount">${i18n('fin_col_amount')}</span><span class="fin-inv-pct">${i18n('fin_col_share')}</span></div>`;
+  const colors = finInvColorMap(finance);
+  const slices = [];
+  let other = null;
+  data.rows.forEach(r => {
+    if (finCents(r.value) <= 0) return;
+    if (colors[r.id]) slices.push({ ...r, color: colors[r.id] });
+    else {
+      if (!other) { other = { id: 'other', name: i18n('fin_inv_other'), value: 0, pct: 0, color: FIN_INV_OTHER }; }
+      other.value += r.value; other.pct += r.pct;
+    }
+  });
+  slices.sort((x, y) => y.value - x.value);
+  if (other) slices.push(other);
+  chart.innerHTML = finDonutSvg(slices, data.total);
+  const head = `<div class="fin-inv-row fin-inv-row--head"><span>${i18n('fin_col_account')}</span><span class="fin-inv-amount">${i18n('fin_col_amount')}</span><span class="fin-inv-pct">${i18n('fin_col_share')}</span></div>`;
   const rows = data.rows.map(r => `<div class="fin-inv-row${finCents(r.value) === 0 ? ' fin-inv-row--zero' : ''}" data-account="${r.id}">`
-    + `<span class="fin-inv-name">${escapeHtml(r.name)}</span>`
-    + `<div class="fin-inv-bar"><div class="fin-inv-bar-fill" style="width:${Math.max(0, Math.min(100, r.pct)).toFixed(2)}%"></div></div>`
+    + `<span class="fin-inv-name"><span class="fin-inv-swatch" style="background:${colors[r.id] || FIN_INV_OTHER}"></span>${escapeHtml(r.name)}</span>`
     + `<span class="fin-inv-amount">${masked(fmtEur(r.value))}</span><span class="fin-inv-pct">${fmtPctFin(r.pct, false)}</span></div>`).join('');
-  const total = `<div class="fin-inv-row fin-inv-row--total"><span>${i18n('fin_total')}</span><span></span><span class="fin-inv-amount">${masked(fmtEur(data.total))}</span><span class="fin-inv-pct">${fmtPctFin(100, false)}</span></div>`;
+  const total = `<div class="fin-inv-row fin-inv-row--total"><span>${i18n('fin_total')}</span><span class="fin-inv-amount">${masked(fmtEur(data.total))}</span><span class="fin-inv-pct">${fmtPctFin(100, false)}</span></div>`;
   list.innerHTML = head + rows + total;
 }
 
@@ -2368,9 +2492,7 @@ function renderFinanceAccountsList() {
       `<div class="fin-account-item" data-account="${a.id}">`
       + `<input type="text" class="form-input fin-account-name" maxlength="40" value="${escapeHtml(a.name)}" onchange="renameFinanceAccount('${a.id}', this.value)" onkeydown="if (event.key === 'Enter') this.blur()">`
       + `<select class="form-select fin-account-group" onchange="setFinanceAccountGroup('${a.id}', this.value)">${finGroupOptions(a.group)}</select>`
-      + (a.group === 'investments'
-          ? `<label class="fin-link-toggle"><input type="checkbox" ${a.linked ? 'checked' : ''} onchange="toggleFinanceLink('${a.id}', this.checked)"> 🔗 ${i18n('fin_link_label')}</label>`
-          : `<span></span>`)
+      + (finLinkedAccount() && finLinkedAccount().id === a.id ? `<span class="fin-link-tag" title="${escapeHtml(i18n('fin_link_tag_hint'))}">${i18n('fin_link_tag')}</span>` : `<span></span>`)
       + `<button class="row-action-btn danger" title="${escapeHtml(i18n('fin_delete_account_hint'))}" aria-label="${escapeHtml(i18n('fin_delete_account_hint'))}" onclick="deleteFinanceAccount('${a.id}')">${CAPITAL_EVENT_TRASH_SVG}</button>`
       + `</div>`).join('') : `<div class="fin-cell-empty" style="font-size:12px; margin-bottom:8px;">${i18n('fin_no_group_accounts')}</div>`);
   }).join('');
@@ -2497,11 +2619,11 @@ const FX_URL = 'https://api.frankfurter.dev/v2/rate/usd/eur';
 const FX_RETRY_MS = 10 * 60 * 1000;
 const fxState = { status: 'idle', lastAttempt: 0, inFlight: null };
 
-function finLinkedAccount() { return finance.accounts.find(a => a.linked) || null; }
-// El mes en curso está "empezado" si tiene algún valor en una cuenta que no sea la vinculada.
-function finCurrentMonthStarted() {
-  const m = finance.months[finCurrentMonthKey()];
-  return !!m && finance.accounts.some(a => !a.linked && typeof m[a.id] === 'number');
+// La cuenta de Finanzas que manda sobre el capital de Trading: la de Inversiones llamada IBKR / Interactive Brokers.
+// No hay casilla: es automática. Solo si no existe se respeta la marca "linked" de datos antiguos.
+function finLinkedAccount() {
+  const inv = finance.accounts.filter(a => a.group === 'investments');
+  return inv.find(a => /\bibkr\b|interactive\s*brokers/i.test(a.name)) || inv.find(a => a.linked) || null;
 }
 function finFmtRate(r) { return r.toFixed(4).replace('.', ','); }
 
@@ -2523,61 +2645,57 @@ async function fetchUsdEurRate() {
   }
 }
 
-// Escribe en el mes en curso capital de Trading × tipo, si hay tipo y el mes está empezado. Los meses anteriores no se tocan.
-function applyLinkedValue() {
-  const acc = finLinkedAccount();
-  if (!acc || !finance.fx || !finCurrentMonthStarted()) return;
-  const key = finCurrentMonthKey();
-  const value = Math.round(currentCapital() * finance.fx.rate * 100) / 100;
-  if (finance.months[key][acc.id] === value) return;
-  finMutate(f => { f.months[key][acc.id] = value; });
-}
-
-// Se llama al final de refreshApp(): al abrir la app y tras cualquier cambio de Trading.
-function syncLinkedAccount(force = false) {
-  const acc = finLinkedAccount();
-  if (!acc || !finCurrentMonthStarted()) return;                       // sin cuenta vinculada o mes sin empezar: no hay red
+// Tipo USD→EUR para pasar IBKR a dólares: el de hoy si ya está; si no, se pide al BCE; si falla, el último
+// conocido; y si no hay ninguno, se pide a mano. null = no hay tipo (no se toca Trading).
+async function finUsdEurRateForPush() {
   const today = toDateStr(new Date());
-  if (finance.fx && finance.fx.fetchedOn === today) { applyLinkedValue(); return; }   // ya hay tipo de hoy (BCE o manual)
-  if (fxState.inFlight) return;
-  if (!force && Date.now() - fxState.lastAttempt < FX_RETRY_MS) { applyLinkedValue(); return; }   // tras un fallo: último tipo conocido
-  fxState.lastAttempt = Date.now();
-  fxState.status = 'loading';
-  renderFinance();
-  fxState.inFlight = fetchUsdEurRate()
-    .then(({ rate, date }) => {
-      if (finMutate(f => { f.fx = { rate, date, fetchedOn: toDateStr(new Date()), source: 'ecb' }; })) fxState.status = 'ok';
-    })
-    .catch((e) => {
-      console.error('No se pudo obtener el tipo USD→EUR:', e);
-      fxState.status = 'error';                                       // la línea de estado decide por el tipo guardado: último conocido o sin tipo
-    })
-    .finally(() => { fxState.inFlight = null; applyLinkedValue(); renderFinance(); });
-}
-function retryUsdEurRate() { syncLinkedAccount(true); }
-
-function enterManualUsdEurRate() {
-  const current = finance.fx ? finFmtRate(finance.fx.rate) : '';
-  const raw = prompt(i18n('fin_fx_manual_prompt'), current);
-  if (raw === null) return;                                            // Cancelar: no cambia nada
-  const mm = String(raw).trim().match(/^(\d+)(?:[.,](\d{1,6}))?$/);
-  const rate = mm ? Number(`${mm[1]}.${mm[2] || '0'}`) : NaN;
-  if (!Number.isFinite(rate) || rate < 0.5 || rate > 2) { alert(i18n('fin_fx_invalid')); return; }
-  const today = toDateStr(new Date());
-  if (finMutate(f => { f.fx = { rate, date: today, fetchedOn: today, source: 'manual' }; })) { fxState.status = 'ok'; applyLinkedValue(); renderFinance(); }
-}
-
-function toggleFinanceLink(id, on) {
-  const acc = finance.accounts.find(a => a.id === id);
-  if (!acc || acc.group !== 'investments') { renderFinanceAccountsList(); return; }
-  if (on) {
-    if (!confirm(i18n('fin_link_confirm', { name: acc.name, month: finMonthName(finCurrentMonthKey()) }))) { renderFinanceAccountsList(); return; }
-    if (finMutate(f => { f.accounts.forEach(a => { a.linked = a.id === id; }); })) syncLinkedAccount();
-  } else {
-    finMutate(f => { f.accounts.find(a => a.id === id).linked = false; });
+  if (finance.fx && finance.fx.fetchedOn === today) return finance.fx.rate;
+  if (!fxState.inFlight) {
+    fxState.status = 'loading';
+    renderFxStatus();
+    fxState.inFlight = fetchUsdEurRate()
+      .then(({ rate, date }) => { if (finMutate(f => { f.fx = { rate, date, fetchedOn: toDateStr(new Date()), source: 'ecb' }; })) fxState.status = 'ok'; })
+      .catch((e) => { console.error('No se pudo obtener el tipo USD→EUR:', e); fxState.status = 'error'; })
+      .finally(() => { fxState.inFlight = null; });
   }
-  renderFinanceAccountsList();
+  await fxState.inFlight;
+  return finance.fx ? finance.fx.rate : null;   // sin ningún tipo: el envío queda pendiente (no se pide a mano)
 }
+
+// Se llama al guardar una celda de la cuenta vinculada: solo el mes más reciente con datos manda sobre Trading.
+// Meses anteriores o una celda vaciada no cambian Trading.
+async function pushLinkedToTrading(accountId, key, eur) {
+  const acc = finLinkedAccount();
+  if (!acc || acc.id !== accountId || eur === null || key !== finLatestMonth(finance)) return;
+  const rate = await finUsdEurRateForPush();
+  if (!rate) { fxState.pending = { accountId, key, eur }; fxState.lastPush = { error: true }; renderFxStatus(); return; }   // se reintenta al tener tipo
+  fxState.pending = null;
+  const usd = Math.round(eur / rate * 100) / 100;
+  const r = recordCapitalUpdate(usd, false);
+  if (r === false) return;
+  fxState.lastPush = { name: acc.name, eur, usd, rate, changed: r === true };
+  refreshApp();
+}
+
+// Un envío que no pudo hacerse por falta de tipo se repite en cuanto hay uno (manual o reintento).
+function flushPendingPush() {
+  const pend = fxState.pending;
+  if (!pend || !finance.fx) return;
+  fxState.pending = null;
+  pushLinkedToTrading(pend.accountId, pend.key, pend.eur).catch((e) => console.error('No se pudo actualizar el capital de Trading:', e));
+}
+function retryUsdEurRate() {
+  if (fxState.inFlight) return;
+  fxState.status = 'loading';
+  renderFxStatus();
+  fxState.inFlight = fetchUsdEurRate()
+    .then(({ rate, date }) => { if (finMutate(f => { f.fx = { rate, date, fetchedOn: toDateStr(new Date()), source: 'ecb' }; })) fxState.status = 'ok'; })
+    .catch((e) => { console.error('No se pudo obtener el tipo USD→EUR:', e); fxState.status = 'error'; })
+    .finally(() => { fxState.inFlight = null; renderFxStatus(); flushPendingPush(); });
+}
+
+// Al volver la conexión, si había un envío a Trading pendiente se pide el tipo y se completa.
+window.addEventListener('online', () => { if (fxState.pending) retryUsdEurRate(); });
 
 function renderFxStatus() {
   const box = document.getElementById('fin-fx-status');
@@ -2586,14 +2704,17 @@ function renderFxStatus() {
   box.style.display = '';
   const fx = finance.fx;
   const today = toDateStr(new Date());
+  const p = fxState.lastPush;
   let text, warn = false;
-  if (!finCurrentMonthStarted()) text = i18n('fin_fx_waiting_month', { name: acc.name, month: finMonthName(finCurrentMonthKey()) });
-  else if (fxState.status === 'loading') text = i18n('fin_fx_loading');
-  else if (!fx) { text = i18n('fin_fx_none'); warn = true; }
+  if (fxState.status === 'loading') text = i18n('fin_fx_loading');
+  else if (p && p.error) { text = i18n('fin_push_no_rate', { name: acc.name }); warn = true; }
+  else if (p) text = i18n(p.changed ? 'fin_push_done' : 'fin_push_same', { name: p.name, eur: masked(fmtEur(p.eur)), usd: masked('$' + fmt(p.usd)), rate: finFmtRate(p.rate) });
   else {
-    text = i18n('fin_fx_status', { name: acc.name, usd: masked('$' + fmt(currentCapital())), rate: finFmtRate(fx.rate),
-      source: i18n(fx.source === 'manual' ? 'fin_fx_source_manual' : 'fin_fx_source_ecb'), date: formatDate(fx.date) });
-    if (fx.fetchedOn !== today) { text += ' · ' + i18n('fin_fx_stale', { date: formatDate(fx.date) }); warn = true; }
+    text = i18n('fin_push_info', { name: acc.name });
+    if (fx) {
+      text += ' · ' + i18n('fin_fx_status', { rate: finFmtRate(fx.rate), source: i18n(fx.source === 'manual' ? 'fin_fx_source_manual' : 'fin_fx_source_ecb'), date: formatDate(fx.date) });
+      if (fx.fetchedOn !== today && fxState.status === 'error') { text += ' · ' + i18n('fin_fx_stale', { date: formatDate(fx.date) }); warn = true; }
+    }
   }
   document.getElementById('fin-fx-status-text').textContent = text;           // textContent: el nombre de la cuenta nunca se interpreta
   box.classList.toggle('fin-fx-status--warn', warn);
@@ -2616,7 +2737,6 @@ function refreshApp() {
   if(document.getElementById('tab-stats').classList.contains('active')){ updateStats(); renderChart(); }
   if(document.getElementById('tab-calendar').classList.contains('active')) renderCalendar();
   renderCapitalEventsList();
-  syncLinkedAccount();
   renderFinance();
 }
 
@@ -2899,10 +3019,18 @@ function guardarActualizacionCapital() {
   const typed = capitalUpdateInputValue();
   if (!Number.isFinite(typed) || !(typed > 0)) { alert(i18n('capital_invalid')); return; }
   const rebase = document.getElementById('f-capital-rebase').checked;
+  if (recordCapitalUpdate(typed, rebase) !== true) return;   // null: nada que registrar (el diálogo sigue abierto, como antes)
+  closeCapitalUpdateModal();
+  refreshApp();
+}
+
+// Registra "el capital actual pasa a ser typed" como evento de hoy. Lo usan el diálogo de capital y la cuenta
+// de Finanzas vinculada (IBKR). Devuelve true si se guardó, null si no había nada que registrar y false si falló.
+function recordCapitalUpdate(typed, rebase) {
   // El ajuste se calcula con el capital actual SIN redondear y se guarda tal cual (importe fijo).
   let adjustment = typed - currentCapital();
   if (Math.abs(adjustment) < 0.005) adjustment = 0;
-  if (adjustment === 0 && !rebase) return;                       // nada que registrar (Guardar ya está desactivado)
+  if (adjustment === 0 && !rebase) return null;                  // nada que registrar (Guardar ya está desactivado)
 
   const lastId = capitalEvents.reduce((m, ev) => Math.max(m, ev.id), 0);
   const ev = {
@@ -2914,9 +3042,8 @@ function guardarActualizacionCapital() {
   };
   const previous = capitalEvents;
   capitalEvents = sanitizeCapitalEvents([...previous, ev]);
-  if (!saveCapitalEventsToStorage()) { capitalEvents = previous; return; }   // el aviso ya lo muestra saveCapitalEventsToStorage()
-  closeCapitalUpdateModal();
-  refreshApp();
+  if (!saveCapitalEventsToStorage()) { capitalEvents = previous; return false; }   // el aviso ya lo muestra saveCapitalEventsToStorage()
+  return true;
 }
 
 // Copia exacta del icono de papelera del botón de borrar de la tabla de operaciones.
@@ -3437,46 +3564,29 @@ function updateRemoveImageBtn() {
 // Recomprime todas las capturas ya guardadas (en IndexedDB, o en el formato
 // antiguo si a alguna no le dio tiempo a migrarse), para reducir el espacio
 // que ocupan en disco y en los backups exportados.
-async function optimizeStoredImages() {
+// Las capturas nuevas ya se comprimen al subirlas. Las guardadas antes de eso se recomprimen UNA vez,
+// en segundo plano y sin preguntar, al abrir la app (antes había un botón "Optimizar imágenes").
+const IMAGES_OPTIMIZED_KEY = 'tradelog_images_optimized';
+async function optimizeStoredImagesOnce() {
+  try { if (localStorage.getItem(IMAGES_OPTIMIZED_KEY) === '1') return; } catch (e) { return; }
   const withImages = trades.filter(t => t.hasImage || t.image);
-  if (withImages.length === 0) {
-    alert(i18n('optimize_images_none'));
-    return;
-  }
-  if (!confirm(i18n('optimize_images_confirm', { n: withImages.length }))) return;
-
-  let sizeBefore = 0;
-  let sizeAfter = 0;
-  let optimizedCount = 0;
+  let migrated = false;
   for (const t of withImages) {
     try {
       const blob = t.hasImage ? await idbGetImage(t.id) : (t.image ? await dataUrlToBlob(t.image) : null);
       if (!blob) continue;
-      sizeBefore += blob.size;
       const objectUrl = URL.createObjectURL(blob);
       let newBlob;
-      try {
-        newBlob = await compressToBlob(objectUrl);
-      } finally {
-        URL.revokeObjectURL(objectUrl);
-      }
-      const finalBlob = newBlob.size < blob.size ? newBlob : blob;
-      if (newBlob.size < blob.size) optimizedCount++;
-      await idbPutImage(t.id, finalBlob);
-      sizeAfter += finalBlob.size;
-      if (t.image) { delete t.image; t.hasImage = true; }
+      try { newBlob = await compressToBlob(objectUrl); } finally { URL.revokeObjectURL(objectUrl); }
+      const finalBlob = newBlob.size < blob.size * 0.9 ? newBlob : blob;   // solo si ahorra de verdad: no recomprimir lo ya comprimido
+      if (finalBlob !== blob || t.image) await idbPutImage(t.id, finalBlob);
+      if (t.image) { delete t.image; t.hasImage = true; migrated = true; }
     } catch (e) {
       console.error('No se pudo optimizar la imagen del trade', t.id, e);
     }
   }
-  const savedKB = Math.max(0, Math.round((sizeBefore - sizeAfter) / 1024));
-
-  if (saveTradesToStorage()) {
-    alert(i18n('optimize_images_done', { n: optimizedCount, kb: savedKB }));
-    refreshApp();
-  } else {
-    alert(i18n('storage_full_trade'));
-  }
+  if (migrated && !saveTradesToStorage()) return;   // el aviso ya lo muestra saveTradesToStorage(); se reintenta en la próxima apertura
+  try { localStorage.setItem(IMAGES_OPTIMIZED_KEY, '1'); } catch (e) { /* se reintenta en la próxima apertura */ }
 }
 
 function setTradeImageFromFile(file) {

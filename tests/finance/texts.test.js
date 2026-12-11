@@ -1,4 +1,4 @@
-// Prueba AC-UC06-7: las 83 claves de texto nuevas de la Fase 2 existen en español, no quedan marcadores {…} sin
+// Prueba AC-UC06-7: las 84 claves de texto de Finanzas (83 de la Fase 2; luego −5 de la vinculación Trading→Finanzas, +9 de IBKR→Trading, «Eliminar mes» y el quesito, y −3 del tipo manual) existen en español, no quedan marcadores {…} sin
 // sustituir en pantalla y los rótulos de pestañas, tarjetas y botones son los de su clave.
 // Ejecuta: node tests/finance/texts.test.js   ("hoy" = 2026-10-15; solo datos inventados; el servicio del tipo de cambio se simula)
 const fs = require('fs');
@@ -64,12 +64,12 @@ async function visibleTexts(p) {
   const p = await open(browser);
   watchDialogs(p, { accept: true });
 
-  // (1) las claves: exactamente 83, todas con texto propio
+  // (1) las claves: exactamente 84, todas con texto propio
   const keyInfo = await p.evaluate(() => {
     const keys = Object.keys(I18N.es).filter((k) => /^(main_tab_|fin_)/.test(k) || k === 'import_confirm_finance' || k === 'import_confirm_both');
     return { keys, bad: keys.filter((k) => typeof I18N.es[k] !== 'string' || I18N.es[k].trim() === '' || I18N.es[k] === k) };
   });
-  if (keyInfo.keys.length !== 83) fails.push(['número de claves', keyInfo.keys.length]);
+  if (keyInfo.keys.length !== 84) fails.push(['número de claves', keyInfo.keys.length]);
   if (keyInfo.bad.length) fails.push(['claves vacías o iguales a su nombre', keyInfo.bad]);
 
   // (2) toda clave citada literalmente con i18n('…') en el código existe
@@ -92,19 +92,19 @@ async function visibleTexts(p) {
     if (q !== p) await q.context().close();
   }
 
-  // (4) los rótulos son el texto de su clave (con su emoji delante cuando lo llevan)
+  // (4) los rótulos son el texto de su clave (las pestañas ya no llevan emoji; algunos botones sí llevan su símbolo)
   await p.evaluate(() => switchFinanceTab('patrimony')); await sleep(p, 100);
   const expected = [
-    ['#main-btn-finance', '💼 ', 'main_tab_finance'], ['#main-btn-trading', '📈 ', 'main_tab_trading'],
-    ['#fin-btn-patrimony', '🏦 ', 'fin_tab_patrimony'], ['#fin-btn-evolution', '⏳ ', 'fin_tab_evolution'],
-    ['#fin-btn-investments', '🥧 ', 'fin_tab_investments'], ['#fin-btn-goals', '🎯 ', 'fin_tab_goals'],
+    ['#main-btn-finance', '', 'main_tab_finance'], ['#main-btn-trading', '', 'main_tab_trading'],
+    ['#fin-btn-patrimony', '', 'fin_tab_patrimony'], ['#fin-btn-evolution', '', 'fin_tab_evolution'],
+    ['#fin-btn-investments', '', 'fin_tab_investments'], ['#fin-btn-goals', '', 'fin_tab_goals'],
     ['#fin-label-patrimony', '', 'fin_row_patrimony'], ['#fin-label-liquidity', '', 'fin_card_liquidity'], ['#fin-label-increment', '', 'fin_card_increment'],
     ['#fin-manage-accounts', '⚙ ', 'fin_manage_accounts'], ['#fin-evolution-title', '', 'fin_evolution_title'],
     ['#fin-investments-title', '', 'fin_investments_title'], ['#fin-goals-title', '', 'fin_goals_title'],
     ['#fin-new-goal', '＋ ', 'fin_new_goal'], ['#fin-accounts-title', '', 'fin_accounts_title'],
     ['#fin-add-account-btn', '＋ ', 'fin_add_account'], ['#fin-accounts-close', '', 'fin_close'],
     ['#lbl-fin-goal-name', '', 'fin_goal_name'], ['#lbl-fin-goal-year', '', 'fin_goal_year'], ['#lbl-fin-goal-target', '', 'fin_goal_target'],
-    ['#fin-fx-manual', '', 'fin_fx_manual'], ['#fin-fx-retry', '', 'fin_fx_refresh']
+    ['#fin-fx-retry', '', 'fin_fx_refresh']
   ];
   for (const [sel, prefix, key] of expected) {
     const got = await p.$eval(sel, (e) => e.textContent.trim());
@@ -112,7 +112,7 @@ async function visibleTexts(p) {
     if (got !== want) fails.push([sel, got, want]);
   }
   const head = await p.$eval('#fin-table-head th', (e) => e.textContent.trim());
-  if (head !== await i18nOf(p, 'fin_col_account')) fails.push(['primera celda de la cabecera', head]);
+  if (head !== (await i18nOf(p, 'fin_col_account')) + ' (€)') fails.push(['primera celda de la cabecera', head]);
   const groups = await p.$$eval('#fin-table-body tr.fin-group-row', (r) => r.map((x) => x.textContent.trim()));
   const wantGroups = [];
   for (const g of ['liquidity', 'investments', 'debt']) wantGroups.push(await i18nOf(p, 'fin_group_' + g));

@@ -83,7 +83,7 @@ async function captureCanvas(page, fnSrc) {
     const jan = await p.evaluate(() => finance.months['2026-01'].cash);
     const tot = [await txt(p, totCell('liquidity', 1)), await txt(p, totCell('investments', 1)), await txt(p, patCell(1))];
     assert('AC-UC08-2', sameJSON(crypto, [800, 650, 0]) && name === 'Criptomonedas' && jan === 200
-      && sameJSON(tot, ['1.500,30 €', '8.000,00 €', '9.000,30 €']) && noErrors(p), { crypto, name, jan, tot });
+      && sameJSON(tot, ['1.500,30', '8.000,00', '9.000,30']) && noErrors(p), { crypto, name, jan, tot });
     await close(p);
   }
 
@@ -134,7 +134,7 @@ async function captureCanvas(page, fnSrc) {
     await closeManager(q);
     const st = await q.evaluate(() => ({ has: finance.accounts.some((a) => a.id === 'etf'), jan: finance.months['2026-01'], feb: finance.months['2026-02'] }));
     const inv = await txt(q, totCell('investments', 1));
-    assert('AC-UC08-4', okCancel && !st.has && !('etf' in st.jan) && !('etf' in st.feb) && inv === '3.800,00 €' && noErrors(q), { okCancel, st, inv, msg: dlg.messages[0] });
+    assert('AC-UC08-4', okCancel && !st.has && !('etf' in st.jan) && !('etf' in st.feb) && inv === '3.800,00' && noErrors(q), { okCancel, st, inv, msg: dlg.messages[0] });
     await close(q);
   }
 
@@ -193,9 +193,9 @@ async function captureCanvas(page, fnSrc) {
     const m = (key) => rows.find((r) => r.month === key).cells;
     const ok = sameJSON(order, ['2026', '2026-01', '2026-02', '2026-03', '2025', '2025-11', '2025-12'])
       && row26.includes('-2.050,00 € (-20,50%) respecto a diciembre 2025') && row25.includes('+1.000,00 € (+11,11%) respecto a noviembre 2025')
-      && sameJSON(m('2026-01'), ['Enero 2026', '9.000,30 €', '-999,70 €', '-10,00%'])
-      && sameJSON(m('2026-02'), ['Febrero 2026', '9.250,00 €', '+249,70 €', '+2,77%'])
-      && sameJSON(m('2026-03'), ['Marzo 2026', '7.950,00 €', '-1.300,00 €', '-14,05%'])
+      && sameJSON(m('2026-01'), ['Enero 2026', '9.000,30', '-999,70', '-10,00%'])
+      && sameJSON(m('2026-02'), ['Febrero 2026', '9.250,00', '+249,70', '+2,77%'])
+      && sameJSON(m('2026-03'), ['Marzo 2026', '7.950,00', '-1.300,00', '-14,05%'])
       && m('2025-11')[2] === '—' && m('2025-11')[3] === '—';
     assert('AC-UC09-2', ok && noErrors(p), { order, row26, row25, jan: m('2026-01'), feb: m('2026-02'), mar: m('2026-03'), nov: m('2025-11') });
     await close(p);
@@ -220,27 +220,26 @@ async function captureCanvas(page, fnSrc) {
   {
     const p = await open({});
     await p.evaluate(() => switchFinanceTab('investments'));
-    const opts = await p.$$eval('#fin-inv-month option', (o) => o.map((x) => x.textContent.trim()));
-    const sel = await p.$eval('#fin-inv-month', (s) => s.options[s.selectedIndex].textContent.trim());
+    // Solo el último mes con inversiones (sin selector) y un quesito con un arco por cuenta con valor
+    const month = await txt(p, '#fin-inv-month');
+    const hasSelect = await p.$$eval('#fin-tab-investments select', (l) => l.length > 0);
     const read = () => p.$$eval('#fin-inv-list .fin-inv-row[data-account]', (rows) => rows.map((r) => ({
       id: r.dataset.account, zero: r.classList.contains('fin-inv-row--zero'),
-      amount: r.querySelector('.fin-inv-amount').innerText.trim(), pct: r.querySelector('.fin-inv-pct').innerText.trim(),
-      bar: parseFloat(r.querySelector('.fin-inv-bar-fill').style.width)
+      amount: r.querySelector('.fin-inv-amount').innerText.trim(), pct: r.querySelector('.fin-inv-pct').innerText.trim()
     })));
     const mar = await read();
     const total = await p.$eval('.fin-inv-row--total', (r) => [r.querySelector('.fin-inv-amount').innerText.trim(), r.querySelector('.fin-inv-pct').innerText.trim()]);
-    const barsOk = mar.every((r) => Math.abs(r.bar - parseFloat(r.pct.replace(',', '.'))) < 0.01);
-    await p.selectOption('#fin-inv-month', '2026-02'); await sleep(p);
-    const feb = await read();
-    const sum = feb.reduce((s, r) => s + parseFloat(r.pct.replace(',', '.')), 0);
+    const arcs = await p.$$eval('#fin-inv-chart .fin-donut-arc', (l) => l.map((c) => ({ id: c.dataset.account, len: parseFloat(c.getAttribute('stroke-dasharray')), r: parseFloat(c.getAttribute('r')) })));
+    const circ = arcs.length ? 2 * Math.PI * arcs[0].r : 0;
     const g = (rows, id) => rows.find((r) => r.id === id);
-    const ok = sameJSON(opts, ['Marzo 2026', 'Febrero 2026', 'Enero 2026']) && sel === 'Marzo 2026'
+    const arcsOk = sameJSON(arcs.map((a) => a.id), ['etf', 'gold'])
+      && arcs.every((a) => Math.abs((a.len + 2) / circ * 100 - parseFloat(g(mar, a.id).pct.replace(',', '.'))) < 0.05);
+    const ok = month === 'Marzo 2026' && !hasSelect && arcsOk
       && sameJSON(mar.map((r) => r.id), ['etf', 'gold', 'crypto'])
       && g(mar, 'etf').amount === '4.100,00 €' && g(mar, 'etf').pct === '57,34%' && g(mar, 'gold').amount === '3.050,00 €' && g(mar, 'gold').pct === '42,66%'
       && g(mar, 'crypto').amount === '0,00 €' && g(mar, 'crypto').pct === '0,00%' && g(mar, 'crypto').zero && !g(mar, 'etf').zero
-      && sameJSON(total, ['7.150,00 €', '100,00%']) && barsOk
-      && g(feb, 'etf').pct === '52,83%' && g(feb, 'gold').pct === '38,99%' && g(feb, 'crypto').pct === '8,18%' && Math.abs(sum - 100) <= 0.01;
-    assert('AC-UC10-1', ok && noErrors(p), { opts, sel, mar, total, feb, sum });
+      && sameJSON(total, ['7.150,00 €', '100,00%']);
+    assert('AC-UC10-1', ok && noErrors(p), { month, hasSelect, mar, total, arcs });
     await close(p);
   }
 
@@ -308,16 +307,18 @@ async function captureCanvas(page, fnSrc) {
     const p = await open({});
     await p.evaluate(() => switchFinanceTab('investments'));
     const cs = (sel, props) => p.$eval(sel, (e, pr) => { const s = getComputedStyle(e); return pr.map((k) => s[k]); }, props);
-    const bar = await cs('.fin-inv-bar', ['height', 'backgroundColor']);
-    const fill = await cs('.fin-inv-bar-fill', ['backgroundColor']);
+    const swatch = await cs('.fin-inv-row[data-account="etf"] .fin-inv-swatch', ['backgroundColor']);
+    const arc = await p.$eval('.fin-donut-arc[data-account="etf"]', (c) => c.getAttribute('stroke'));
     const amount = await cs('.fin-inv-row[data-account="etf"] .fin-inv-amount', ['fontFamily', 'textAlign']);
     const pct = await cs('.fin-inv-row[data-account="etf"] .fin-inv-pct', ['fontFamily', 'textAlign']);
     await p.evaluate(() => switchFinanceTab('evolution'));
     const pos = await cs('tr[data-month="2026-02"] td:nth-child(3)', ['color']);
     const neg = await cs('tr[data-month="2026-03"] td:nth-child(3)', ['color']);
-    assert('VIS3', bar[0] === '8px' && bar[1] === 'rgb(38, 38, 38)' && fill[0] === 'rgb(201, 162, 75)'
-      && amount[0].includes('IBM Plex Mono') && amount[1] === 'right' && pct[0].includes('IBM Plex Mono') && pct[1] === 'right'
-      && pos[0] === 'rgb(87, 185, 138)' && neg[0] === 'rgb(199, 84, 80)', { bar, fill, amount, pct, pos, neg });
+    // el color de la muestra de la lista es el del arco de esa cuenta (identidad), cifras alineadas a la derecha
+    const hexToRgb = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+    assert('VIS3', swatch[0] === hexToRgb(arc) && arc === '#e76624'   // etf es la 2.ª cuenta de Inversiones: 2.º color fijo
+      && amount[0].includes('Manrope') && amount[1] === 'right' && pct[0].includes('Manrope') && pct[1] === 'right'
+      && pos[0] === 'rgb(87, 185, 138)' && neg[0] === 'rgb(199, 84, 80)', { swatch, arc, amount, pct, pos, neg });
     await close(p);
   }
 

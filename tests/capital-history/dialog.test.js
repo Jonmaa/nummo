@@ -167,7 +167,7 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
       const inputs = [...modal.querySelectorAll('input')].map(i => ({ type: i.type, id: i.id }));
       const labels = [...modal.querySelectorAll('label')].map(l => l.textContent);
       const names = [...modal.querySelectorAll('*')].map(e => `${e.id} ${e.getAttribute('name') || ''}`);
-      return { inputs, labels, names, src: guardarActualizacionCapital.toString() };
+      return { inputs, labels, names, src: guardarActualizacionCapital.toString() + recordCapitalUpdate.toString() };   // el evento se crea en recordCapitalUpdate (también lo usa IBKR)
     });
     const dateLike = [...info.names, ...info.labels].filter(s => /\bdate\b|fecha/i.test(s));
     const badTypes = info.inputs.filter(i => ['date', 'datetime-local', 'month', 'time', 'week'].includes(i.type));

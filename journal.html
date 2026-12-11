@@ -246,6 +246,68 @@
   .lightbox.open { opacity: 1; pointer-events: all; }
   .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 10px; border: 1px solid var(--border); }
   .lightbox-close { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); padding: 8px 15px; cursor: pointer; }
+
+  /* ─── VENTANAS CERRADAS: fuera del orden de tabulación y de los lectores de pantalla ─── */
+  .modal-overlay:not(.open), .lightbox:not(.open) { visibility: hidden; }
+
+  /* ─── CABECERA: todos los botones con la misma altura ─── */
+  .header-meta { align-items: stretch; }
+  .header-meta > #currentDate { align-self: center; }
+
+  /* ─── ENFOQUE VISIBLE (teclado) ─── */
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible,
+  input:focus-visible, label.btn:focus-within, [tabindex]:focus-visible, div:focus-visible {   /* div: las zonas con desplazamiento (tablas, calendario) también reciben el foco con Tab */
+    outline: 2px solid var(--gold) !important; outline-offset: 2px;
+  }
+
+  /* ─── ESCRITORIO (valores que ya tenía el inline que se quita) ─── */
+  .perf-split { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-top: 1.5rem; }
+
+  /* ─── PANTALLA PEQUEÑA ─── */
+  @media (max-width: 640px) {
+    .header { height: auto; min-height: 56px; padding: 8px 1rem; flex-wrap: wrap; row-gap: 8px; }
+    .header-meta { display: contents; }
+    .header-meta > #currentDate { order: 1; margin-left: auto; font-size: 10px; text-align: right; white-space: nowrap; }
+    .header-meta::before { content: ''; order: 2; flex-basis: 100%; height: 0; }   /* salto: los botones van en la segunda fila */
+    .header-meta > .btn, .header-meta > label.btn { order: 3; }
+    .header-meta > #btn-optimize-images .btn-label { display: none; }
+    .container { padding: 1rem 1rem 3rem; }
+    .tab-nav, .main-nav, .fin-tab-nav { flex-wrap: wrap; gap: 6px; }
+    .tab-btn, .fin-tab-btn { padding: 8px 12px; font-size: 13px; }
+    .dashboard-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .stat-group { grid-template-columns: 1fr; }
+    .stat-card { padding: 1.25rem; }
+    .stat-value { font-size: 22px; overflow-wrap: anywhere; }
+    .perf-split { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+    .modal { max-width: 100vw; }
+    .container { padding: 1rem 0.75rem 3rem; }
+    .panel-card { padding: 1rem; }
+    .panel-header { flex-wrap: wrap; gap: 10px; }
+    /* Calendario: se desplaza dentro de su tarjeta (la página no) */
+    .cal-controls { flex-wrap: wrap; gap: 8px; width: 100%; justify-content: space-between; }
+    .cal-controls .mode-toggle { flex: 1 1 100%; justify-content: center; }
+    .cal-month-label { min-width: 0; font-size: 14px; }
+    .cal-title-value { font-size: 22px; }
+    .cal-grid { overflow-x: auto; gap: 4px; grid-template-columns: repeat(7, minmax(54px, 1fr)) minmax(72px, 1.2fr); }
+    .cal-day, .cal-week-cell { min-height: 60px; padding: 4px 3px; }
+    .cal-week-cell { padding-left: 3px; font-size: 11px; }
+    .cal-week-header { padding-left: 4px; }
+    .cal-day-num, .cal-day-pnl { font-size: 10px; }
+    .cal-day-trades { display: none; }
+    .cal-day-pnl { overflow-wrap: anywhere; }
+    /* Finanzas */
+    .fin-summary { grid-template-columns: minmax(0, 1fr); }
+    .fin-toolbar { gap: 8px; }
+    .fin-goals-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .fin-goal-card { padding: 1.25rem; }
+    .fin-inv-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; }
+    .fin-inv-row > .fin-inv-bar { grid-column: 1 / -1; grid-row: 2; }
+    .fin-inv-row--head > span:nth-child(2), .fin-inv-row--total > span:nth-child(2) { display: none; }
+    .fin-account-item, .fin-account-add { grid-template-columns: minmax(0, 1fr); }
+    .fin-chart { height: 240px; }
+  }
 </style>
 </head>
 <body>
@@ -256,16 +318,16 @@
     <span class="logo-text">Trading <span>Diary</span></span>
   </div>
   <div class="header-meta">
-    <button class="btn btn-ghost" id="btn-hide-balance" style="padding:6px 10px; font-size:11px; display:flex; align-items:center;" onclick="toggleHideBalance()" title="Ocultar balance">
+    <button class="btn btn-ghost" id="btn-hide-balance" style="padding:6px 10px; font-size:11px; display:flex; align-items:center;" onclick="toggleHideBalance()" title="Ocultar balance" aria-label="Ocultar balance" aria-pressed="false">
       <span id="hide-balance-icon" style="display:flex; align-items:center;"></span>
     </button>
-    <button class="btn btn-ghost" style="padding:6px 12px; font-size:11px;" onclick="exportData()">⬇ <span id="txt-export">Exportar</span></button>
+    <button class="btn btn-ghost" style="padding:6px 12px; font-size:11px;" onclick="exportData()">⬇ <span class="btn-label" id="txt-export">Exportar</span></button>
     <label class="btn btn-ghost" style="padding:6px 12px; font-size:11px; cursor:pointer; margin:0;">
-      ⬆ <span id="txt-import">Importar</span>
+      ⬆ <span class="btn-label" id="txt-import">Importar</span>
       <input type="file" accept="application/json" style="display:none;" onchange="importData(event)">
     </label>
-    <button class="btn btn-ghost" id="btn-optimize-images" style="padding:6px 12px; font-size:11px;" onclick="optimizeStoredImages()" title="Recomprime las capturas ya guardadas para liberar espacio">
-      🗜 <span id="txt-optimize-images">Optimizar imágenes</span>
+    <button class="btn btn-ghost" id="btn-optimize-images" style="padding:6px 12px; font-size:11px;" onclick="optimizeStoredImages()" title="Recomprime las capturas ya guardadas para liberar espacio" aria-label="Optimizar imágenes">
+      🗜 <span class="btn-label" id="txt-optimize-images">Optimizar imágenes</span>
     </button>
     <span id="currentDate">—</span>
   </div>
@@ -274,15 +336,15 @@
 <div class="container">
 
   <div class="main-nav" id="main-nav" role="tablist">
-    <button class="main-nav-btn" id="main-btn-finance" role="tab" onclick="switchMainTab('finance')">💼 Finanzas</button>
-    <button class="main-nav-btn active" id="main-btn-trading" role="tab" onclick="switchMainTab('trading')">📈 Trading</button>
+    <button class="main-nav-btn" id="main-btn-finance" role="tab" aria-selected="false" onclick="switchMainTab('finance')">💼 Finanzas</button>
+    <button class="main-nav-btn active" id="main-btn-trading" role="tab" aria-selected="true" onclick="switchMainTab('trading')">📈 Trading</button>
   </div>
 
   <div id="area-trading" class="main-area active">
-  <div class="tab-nav">
-    <button class="tab-btn active" id="btn-journal" onclick="switchTab('journal')">📖 Historial</button>
-    <button class="tab-btn" id="btn-stats" onclick="switchTab('stats')">📊 Rendimiento</button>
-    <button class="tab-btn" id="btn-calendar" onclick="switchTab('calendar')">📅 Calendario</button>
+  <div class="tab-nav" role="tablist">
+    <button class="tab-btn active" id="btn-journal" role="tab" aria-selected="true" onclick="switchTab('journal')">📖 Historial</button>
+    <button class="tab-btn" id="btn-stats" role="tab" aria-selected="false" onclick="switchTab('stats')">📊 Rendimiento</button>
+    <button class="tab-btn" id="btn-calendar" role="tab" aria-selected="false" onclick="switchTab('calendar')">📅 Calendario</button>
   </div>
 
   <!-- PESTAÑA 1: HISTORIAL -->
@@ -376,7 +438,7 @@
     </div>
 
     <!-- Tabla Mensual y Gráfico -->
-    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="perf-split">
       <div class="panel-card">
         <div class="panel-title" style="margin-bottom:1rem;" id="label-monthly-breakdown">Desglose Mensual</div>
         <div class="table-wrapper">
@@ -424,9 +486,9 @@
             <button class="mode-btn active" id="cal-mode-btn-usd" onclick="setCalendarMode('usd')">$ Dólares</button>
             <button class="mode-btn" id="cal-mode-btn-r" onclick="setCalendarMode('r')">R Múltiplos</button>
           </div>
-          <button onclick="changeMonth(-1)">←</button>
+          <button onclick="changeMonth(-1)" aria-label="Mes anterior">←</button>
           <span class="cal-month-label" id="calMonthLabel">Mes Año</span>
-          <button onclick="changeMonth(1)">→</button>
+          <button onclick="changeMonth(1)" aria-label="Mes siguiente">→</button>
         </div>
       </div>
       <div class="cal-grid" id="calendarGrid"></div>
@@ -435,11 +497,11 @@
   </div><!-- /area-trading -->
 
   <div id="area-finance" class="main-area">
-    <div class="tab-nav">
-      <button class="fin-tab-btn active" id="fin-btn-patrimony" onclick="switchFinanceTab('patrimony')">🏦 Patrimonio</button>
-      <button class="fin-tab-btn" id="fin-btn-evolution" onclick="switchFinanceTab('evolution')">⏳ Evolución</button>
-      <button class="fin-tab-btn" id="fin-btn-investments" onclick="switchFinanceTab('investments')">🥧 Inversiones</button>
-      <button class="fin-tab-btn" id="fin-btn-goals" onclick="switchFinanceTab('goals')">🎯 Objetivos</button>
+    <div class="tab-nav fin-tab-nav" role="tablist">
+      <button class="fin-tab-btn active" id="fin-btn-patrimony" role="tab" aria-selected="true" onclick="switchFinanceTab('patrimony')">🏦 Patrimonio</button>
+      <button class="fin-tab-btn" id="fin-btn-evolution" role="tab" aria-selected="false" onclick="switchFinanceTab('evolution')">⏳ Evolución</button>
+      <button class="fin-tab-btn" id="fin-btn-investments" role="tab" aria-selected="false" onclick="switchFinanceTab('investments')">🥧 Inversiones</button>
+      <button class="fin-tab-btn" id="fin-btn-goals" role="tab" aria-selected="false" onclick="switchFinanceTab('goals')">🎯 Objetivos</button>
     </div>
 
     <!-- FINANZAS · PATRIMONIO -->
@@ -531,7 +593,7 @@
   <div class="modal">
     <div class="modal-header">
       <h3 style="font-size:16px;" id="modalTitle">Registrar Operación</h3>
-      <button class="action-btn" onclick="closeAddModal()">✕</button>
+      <button class="action-btn" onclick="closeAddModal()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-grid">
@@ -600,7 +662,7 @@
 </div>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <button class="lightbox-close" id="btn-lightbox-close" onclick="closeLightbox()">✕ Cerrar</button>
+  <button class="lightbox-close" id="btn-lightbox-close" onclick="closeLightbox()" aria-label="Cerrar">✕ Cerrar</button>
   <img id="lightboxImg" src="" alt="">
 </div>
 
@@ -609,7 +671,7 @@
   <div class="modal modal-sm">
     <div class="modal-header">
       <h3 style="font-size:15px;" id="notesModalTitle">Notas</h3>
-      <button class="action-btn" onclick="closeNotesModal()">✕</button>
+      <button class="action-btn" onclick="closeNotesModal()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body">
       <p class="notes-modal-text" id="notesModalBody"></p>
@@ -625,7 +687,7 @@
   <div class="modal modal-sm">
     <div class="modal-header">
       <h3 style="font-size:15px;" id="capitalModalTitle">Editar Capital Inicial Base</h3>
-      <button class="action-btn" onclick="closeCapitalModal()">✕</button>
+      <button class="action-btn" onclick="closeCapitalModal()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-group full">
@@ -646,7 +708,7 @@
   <div class="modal modal-sm">
     <div class="modal-header">
       <h3 style="font-size:15px;" id="capitalUpdateTitle">Actualizar capital</h3>
-      <button class="action-btn" onclick="closeCapitalUpdateModal()">✕</button>
+      <button class="action-btn" onclick="closeCapitalUpdateModal()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-group full">
@@ -679,7 +741,7 @@
   <div class="modal">
     <div class="modal-header">
       <h3 style="font-size:15px;" id="fin-accounts-title">Cuentas</h3>
-      <button class="action-btn" onclick="closeFinanceAccounts()">✕</button>
+      <button class="action-btn" onclick="closeFinanceAccounts()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body">
       <div id="fin-accounts-list"></div>
@@ -701,7 +763,7 @@
   <div class="modal modal-sm">
     <div class="modal-header">
       <h3 style="font-size:15px;" id="fin-goal-modal-title">Nuevo objetivo</h3>
-      <button class="action-btn" onclick="closeFinanceGoal()">✕</button>
+      <button class="action-btn" onclick="closeFinanceGoal()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-group full">
@@ -862,6 +924,7 @@ const I18N = {
     edit: "Editar",
     note: "Nota",
     delete_label: "Borrar",
+    view_screenshot: "Ver captura",
     initial_capital: "Capital Inicial Base",
     current_capital: "Capital Actual",
     ytd_return: "Rentabilidad YTD",
@@ -1023,6 +1086,7 @@ function updateHideBalanceIcon() {
   if (!iconEl || !btn) return;
   iconEl.innerHTML = hideBalance ? EYE_OFF_SVG : EYE_OPEN_SVG;
   btn.title = hideBalance ? i18n('show_balance_hint') : i18n('hide_balance_hint');
+  btn.setAttribute('aria-pressed', String(hideBalance));
 }
 
 function toggleHideBalance() {
@@ -1262,15 +1326,34 @@ function loadInitialCapital() {
 // tradelog_initial_cap y tradelog_trades no se tocan nunca desde aquí.
 const CAPITAL_EVENTS_KEY = 'tradelog_capital_events';
 
+// Una fecha 'YYYY-MM-DD' que existe de verdad (no '2026-13-99', '2026-02-30' ni '2026-02-29').
+function isRealDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  if (!m) return false;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1) return false;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+  return d <= days;
+}
+
 function sanitizeCapitalEvents(list) {
-  return list
-    .filter(ev => ev && /^\d{4}-\d{2}-\d{2}$/.test(ev.date)
+  const valid = list
+    .filter(ev => ev && isRealDate(ev.date)
       && Number.isFinite(Number(ev.capital)) && Number(ev.capital) > 0
       && Number.isFinite(Number(ev.adjustment))
       && ev.id !== null && ev.id !== '' && Number.isFinite(Number(ev.id)))
     .map(ev => ({ id: Number(ev.id), date: ev.date, capital: Number(ev.capital),
-                  adjustment: Number(ev.adjustment), rebase: ev.rebase === true }))
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.id - b.id));
+                  adjustment: Number(ev.adjustment), rebase: ev.rebase === true }));
+  // Dos eventos con el mismo id no se pisan: el primero (en orden de entrada) conserva el suyo,
+  // el resto recibe ids nuevos a partir del mayor que existe.
+  const seen = new Set();
+  let nextId = valid.reduce((m, ev) => Math.max(m, ev.id), 0) + 1;
+  valid.forEach(ev => {
+    if (seen.has(ev.id)) ev.id = nextId++;
+    seen.add(ev.id);
+  });
+  return valid.sort((a, b) => a.date.localeCompare(b.date) || (a.id - b.id));
 }
 
 function loadCapitalEvents() {
@@ -1886,9 +1969,11 @@ function applyLanguage() {
 
 function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
   document.getElementById('tab-' + tabId).classList.add('active');
-  document.getElementById('btn-' + tabId).classList.add('active');
+  const tabBtn = document.getElementById('btn-' + tabId);
+  tabBtn.classList.add('active');
+  tabBtn.setAttribute('aria-selected', 'true');
   
   if (tabId === 'calendar') renderCalendar();
   if (tabId === 'stats') { updateStats(); renderChart(); }
@@ -1924,8 +2009,11 @@ function switchMainTab(tab, persist = true) {
   mainTab = tab === 'finance' ? 'finance' : 'trading';
   document.getElementById('area-finance').classList.toggle('active', mainTab === 'finance');
   document.getElementById('area-trading').classList.toggle('active', mainTab === 'trading');
-  document.getElementById('main-btn-finance').classList.toggle('active', mainTab === 'finance');
-  document.getElementById('main-btn-trading').classList.toggle('active', mainTab === 'trading');
+  ['finance', 'trading'].forEach(t => {
+    const b = document.getElementById('main-btn-' + t);
+    b.classList.toggle('active', mainTab === t);
+    b.setAttribute('aria-selected', String(mainTab === t));
+  });
   if (persist) { try { localStorage.setItem('tradelog_main_tab', mainTab); } catch (e) { console.error('Error guardando la pestaña principal:', e); } }
   if (mainTab === 'finance') { renderFinance(); return; }
   // Al volver a Trading, sus gráficos recuperan el ancho real (oculto medían 0).
@@ -1936,7 +2024,7 @@ function switchMainTab(tab, persist = true) {
 function switchFinanceTab(tab) {
   financeTab = tab;
   document.querySelectorAll('.fin-tab-content').forEach(c => c.classList.toggle('active', c.id === 'fin-tab-' + tab));
-  document.querySelectorAll('.fin-tab-btn').forEach(b => b.classList.toggle('active', b.id === 'fin-btn-' + tab));
+  document.querySelectorAll('.fin-tab-btn').forEach(b => { const on = b.id === 'fin-btn-' + tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
   renderFinance();
 }
 
@@ -2170,7 +2258,11 @@ function drawFinanceLineChart(canvas, { points, target = null, targetLabel = '',
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   const stride = labelMinSpacing ? Math.max(1, Math.ceil(labelMinSpacing / (points.length > 1 ? cw / (points.length - 1) : cw)))
                                  : Math.ceil(points.length / Math.max(1, Math.floor(cw / 56)));
-  points.forEach((p, i) => { if (i % stride === 0 || i === points.length - 1) ctx.fillText(p.label, px(i), padTop + ch + 8); });
+  points.forEach((p, i) => {
+    if (i % stride !== 0 && i !== points.length - 1) return;
+    const half = ctx.measureText(p.label).width / 2;                 // la última etiqueta no se corta por el borde del lienzo
+    ctx.fillText(p.label, Math.min(W - half, Math.max(half, px(i))), padTop + ch + 8);
+  });
 
   if (target !== null) {
     ctx.save();
@@ -2279,7 +2371,7 @@ function renderFinanceAccountsList() {
       + (a.group === 'investments'
           ? `<label class="fin-link-toggle"><input type="checkbox" ${a.linked ? 'checked' : ''} onchange="toggleFinanceLink('${a.id}', this.checked)"> 🔗 ${i18n('fin_link_label')}</label>`
           : `<span></span>`)
-      + `<button class="row-action-btn danger" title="${escapeHtml(i18n('fin_delete_account_hint'))}" onclick="deleteFinanceAccount('${a.id}')">${CAPITAL_EVENT_TRASH_SVG}</button>`
+      + `<button class="row-action-btn danger" title="${escapeHtml(i18n('fin_delete_account_hint'))}" aria-label="${escapeHtml(i18n('fin_delete_account_hint'))}" onclick="deleteFinanceAccount('${a.id}')">${CAPITAL_EVENT_TRASH_SVG}</button>`
       + `</div>`).join('') : `<div class="fin-cell-empty" style="font-size:12px; margin-bottom:8px;">${i18n('fin_no_group_accounts')}</div>`);
   }).join('');
 }
@@ -2320,9 +2412,6 @@ function deleteFinanceAccount(id) {
   });
   renderFinanceAccountsList();
 }
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.getElementById('financeAccountsModal').classList.contains('open')) closeFinanceAccounts();
-});
 
 // ─── Objetivos ───
 function renderGoals() {
@@ -2344,8 +2433,8 @@ function renderGoals() {
     return `<div class="fin-goal-card${done ? ' fin-goal-card--done' : ''}" data-goal="${g.id}">`
       + `<div class="fin-goal-head"><div><div class="fin-goal-name">${escapeHtml(g.name)}</div>`
       + `<div class="fin-goal-meta">${i18n('fin_goal_meta', { year: g.year, target: masked(fmtEur(g.target)) })}</div></div>`
-      + `<div class="fin-goal-actions"><button class="row-action-btn" title="${escapeHtml(i18n('fin_edit_goal'))}" onclick="openFinanceGoal('${g.id}')">✎</button>`
-      + `<button class="row-action-btn danger" title="${escapeHtml(i18n('fin_goal_delete_hint'))}" onclick="deleteFinanceGoal('${g.id}')">${CAPITAL_EVENT_TRASH_SVG}</button></div></div>`
+      + `<div class="fin-goal-actions"><button class="row-action-btn" title="${escapeHtml(i18n('fin_edit_goal'))}" aria-label="${escapeHtml(i18n('fin_edit_goal'))}" onclick="openFinanceGoal('${g.id}')">✎</button>`
+      + `<button class="row-action-btn danger" title="${escapeHtml(i18n('fin_goal_delete_hint'))}" aria-label="${escapeHtml(i18n('fin_goal_delete_hint'))}" onclick="deleteFinanceGoal('${g.id}')">${CAPITAL_EVENT_TRASH_SVG}</button></div></div>`
       + `<div class="fin-goal-pct">${pctText}</div>`
       + `<div class="fin-goal-bar"><div class="fin-goal-bar-fill" style="width:${width}%"></div></div>`
       + `<div class="fin-goal-foot">${foot}</div>`
@@ -2400,8 +2489,7 @@ function deleteFinanceGoal(id) {
 }
 document.addEventListener('keydown', (e) => {
   if (!document.getElementById('financeGoalModal').classList.contains('open')) return;
-  if (e.key === 'Escape') closeFinanceGoal();
-  else if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#financeGoalModal') && e.target.tagName !== 'BUTTON') { e.preventDefault(); saveFinanceGoal(); }   // en un botón, Enter hace lo suyo (Cancelar cancela)
+  if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#financeGoalModal') && e.target.tagName !== 'BUTTON') { e.preventDefault(); saveFinanceGoal(); }   // en un botón, Enter hace lo suyo (Cancelar cancela)
 });
 
 // ─── Cuenta vinculada con Trading (USD → EUR del día) ───
@@ -2592,9 +2680,9 @@ function renderTable() {
     const rText = rValue !== null ? `${rValue >= 0 ? '+' : ''}${fmt(rValue)} R` : '—';
 
     const chartBtn = t.image 
-      ? `<button class="thumb-btn" onclick="openLightbox('${t.id}')"><img src="${t.image}"></button>`
+      ? `<button class="thumb-btn" onclick="openLightbox('${t.id}')" aria-label="${i18n('view_screenshot')}"><img src="${t.image}" alt=""></button>`
       : t.hasImage
-        ? `<button class="thumb-btn" onclick="openLightbox('${t.id}')"><img data-thumb-for="${t.id}" alt=""></button>`
+        ? `<button class="thumb-btn" onclick="openLightbox('${t.id}')" aria-label="${i18n('view_screenshot')}"><img data-thumb-for="${t.id}" alt=""></button>`
         : `<span style="font-size:11px; opacity:0.5;">${i18n('no_image')}</span>`;
 
     return `<tr>
@@ -2611,7 +2699,7 @@ function renderTable() {
       <td>
         ${t.notes ? `<button class="row-action-btn" onclick="showNotes(${t.id})" title="${i18n('note')}">${i18n('note')}</button>` : ''}
         <button class="row-action-btn" onclick="openEditModal(${t.id})" title="${i18n('edit')}">${i18n('edit')}</button>
-        <button class="row-action-btn danger" onclick="deleteTrade(${t.id})" title="${i18n('delete_label')}"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button>
+        <button class="row-action-btn danger" onclick="deleteTrade(${t.id})" title="${i18n('delete_label')}" aria-label="${i18n('delete_label')}"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button>
       </td>
     </tr>`;
   }).join('');
@@ -2856,7 +2944,7 @@ function renderCapitalEventsList() {
         <span class="capital-event-date">${formatDate(ev.date)}</span>
         <span class="capital-event-capital">${i18n('capital_event_capital', { amount: eventMoney(ev.capital) })}</span>
       </div>
-      <button class="row-action-btn danger" onclick="deleteCapitalEvent(${ev.id})" title="${i18n('capital_event_delete_hint')}">${CAPITAL_EVENT_TRASH_SVG}</button>
+      <button class="row-action-btn danger" onclick="deleteCapitalEvent(${ev.id})" title="${i18n('capital_event_delete_hint')}" aria-label="${i18n('capital_event_delete_hint')}">${CAPITAL_EVENT_TRASH_SVG}</button>
       <div class="capital-event-sub">
         <span class="capital-event-adjustment${cls}">${i18n('capital_event_adjustment', { amount: eventSignedMoney(ev.adjustment) })}</span>
         <span class="capital-event-oner">${oneR}</span>
@@ -2878,8 +2966,24 @@ function deleteCapitalEvent(id) {
   if (document.getElementById('capitalUpdateModal').classList.contains('open')) previewCapitalUpdate();
 }
 
+// Esc cierra la ventana que esté arriba: la imagen ampliada primero, luego cualquier .modal-overlay abierto.
+const OVERLAY_CLOSERS = {
+  addModal: () => closeAddModal(),
+  notesModal: () => closeNotesModal(),
+  capitalModal: () => closeCapitalModal(),
+  capitalUpdateModal: () => closeCapitalUpdateModal(),
+  financeAccountsModal: () => closeFinanceAccounts(),
+  financeGoalModal: () => closeFinanceGoal()
+};
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.getElementById('capitalUpdateModal').classList.contains('open')) closeCapitalUpdateModal();
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const lb = document.getElementById('lightbox');
+  if (lb && lb.classList.contains('open')) { closeLightbox(); return; }
+  const open = [...document.querySelectorAll('.modal-overlay.open')];
+  if (!open.length) return;
+  const top = open[open.length - 1];
+  const close = OVERLAY_CLOSERS[top.id];
+  if (close) close(); else top.classList.remove('open');
 });
 
 function updateStats() {

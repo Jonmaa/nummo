@@ -151,7 +151,11 @@ async function typeAndEscape(page, sel, value) { await startEdit(page, sel, valu
   {
     const re = /function switchTab\([^)]*\)\s*\{[\s\S]*?\n\}/;
     const mNow = JOURNAL.match(re), mOld = FIXTURE_ACBD.match(re);
-    const sameSwitch = !!mNow && !!mOld && mNow[0] === mOld[0];
+    // Misma lógica que en acbd4c9: salvo los atributos de accesibilidad (aria-selected) que añadió la iteración 6.
+    const withoutAria = (mNow ? mNow[0] : '')
+      .replace("forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });", "forEach(b => b.classList.remove('active'));")
+      .replace("  const tabBtn = document.getElementById('btn-' + tabId);\n  tabBtn.classList.add('active');\n  tabBtn.setAttribute('aria-selected', 'true');\n", "  document.getElementById('btn-' + tabId).classList.add('active');\n");
+    const sameSwitch = !!mNow && !!mOld && withoutAria === mOld[0];
     const p = await open({});
     const noOld = await p.evaluate(() => document.querySelectorAll('#area-finance .tab-btn, #area-finance .tab-content').length === 0);
     await close(p);

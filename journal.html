@@ -735,6 +735,8 @@ const I18N = {
     import_invalid_json: "El archivo no es un backup de Trading Diary válido (JSON inválido).",
     import_invalid_format: "El archivo no tiene el formato esperado de un backup de Trading Diary.",
     import_confirm: "Se importarán {n} operaciones y sustituirán tu historial actual. ¿Continuar?",
+    import_confirm_finance: "Se sustituirán tus datos de Finanzas por los del fichero ({accounts} cuentas, {months} meses con datos y {goals} objetivos). Trading no se modifica. ¿Continuar?",
+    import_confirm_both: "Se importarán {n} operaciones y los datos de Finanzas del fichero ({accounts} cuentas, {months} meses con datos y {goals} objetivos), y sustituirán lo que tienes ahora en Trading y en Finanzas. ¿Continuar?",
     import_done: "Importación completada.",
     capital_prompt: "Introduce tu Capital Inicial Base (ej. 10100 o 10100,50):",
     capital_invalid: "Por favor, introduce un número válido sin formato raro.",
@@ -1201,6 +1203,7 @@ async function exportData() {
     exportedAt: new Date().toISOString(),
     initialCapital: initialCapital,
     capitalEvents: capitalEvents.map(ev => ({ ...ev })),
+    finance: finSanitize(finance),            // copia saneada (cuentas, meses, totales históricos, objetivos y tipo de cambio)
     trades: tradesForExport
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1228,51 +1231,78 @@ function importData(event) {
       event.target.value = '';
       return;
     }
-    if (!payload || !Array.isArray(payload.trades)) {
+    // Dos secciones independientes: Trading (trades + initialCapital + capitalEvents) y Finanzas (finance).
+    const hasTrading = !!payload && Array.isArray(payload.trades);
+    const hasFinance = !!payload && !!payload.finance && typeof payload.finance === 'object' && !Array.isArray(payload.finance);
+    if (!hasTrading && !hasFinance) {
       alert(i18n('import_invalid_format'));
       event.target.value = '';
       return;
     }
-    if (!confirm(i18n('import_confirm', { n: payload.trades.length }))) {
+    const importedFinance = hasFinance ? finSanitize(payload.finance) : null;
+    const finCounts = importedFinance
+      ? { accounts: importedFinance.accounts.length, months: finDataMonths(importedFinance).length, goals: importedFinance.goals.length }
+      : null;
+    const question = hasTrading && hasFinance ? i18n('import_confirm_both', { n: payload.trades.length, ...finCounts })
+      : hasTrading ? i18n('import_confirm', { n: payload.trades.length })
+      : i18n('import_confirm_finance', finCounts);
+    if (!confirm(question)) {
       event.target.value = '';
       return;
     }
+
     const previousTrades = trades;
     const previousCapital = initialCapital;
     const previousCapitalEvents = capitalEvents;
+    const previousFinance = finance;
+    const STORAGE_KEYS = ['tradelog_trades', 'tradelog_initial_cap', 'tradelog_capital_events', 'tradelog_finance'];
+    const previousStorage = {};
+    STORAGE_KEYS.forEach(k => { previousStorage[k] = localStorage.getItem(k); });
 
-    // El backup trae las capturas en base64 (formato portable); se guardan en
-    // IndexedDB igual que las nuevas, y el trade importado solo se queda con
-    // el flag "hasImage" para no volver a llenar el localStorage.
-    const importedTrades = [];
-    for (const t of payload.trades) {
-      const clone = { ...t };
-      if (typeof clone.image === 'string' && clone.image.startsWith('data:')) {
-        try {
-          const blob = await dataUrlToBlob(clone.image);
-          await idbPutImage(clone.id, blob);
-          clone.hasImage = true;
-        } catch (e) {
-          console.error('No se pudo importar la captura del trade:', clone.id, e);
+    let ok = true;
+    if (hasTrading) {
+      // El backup trae las capturas en base64 (formato portable); se guardan en
+      // IndexedDB igual que las nuevas, y el trade importado solo se queda con
+      // el flag "hasImage" para no volver a llenar el localStorage.
+      const importedTrades = [];
+      for (const t of payload.trades) {
+        const clone = { ...t };
+        if (typeof clone.image === 'string' && clone.image.startsWith('data:')) {
+          try {
+            const blob = await dataUrlToBlob(clone.image);
+            await idbPutImage(clone.id, blob);
+            clone.hasImage = true;
+          } catch (e) {
+            console.error('No se pudo importar la captura del trade:', clone.id, e);
+          }
         }
+        delete clone.image;
+        importedTrades.push(clone);
       }
-      delete clone.image;
-      importedTrades.push(clone);
+      trades = importedTrades;
+      if (typeof payload.initialCapital === 'number' && payload.initialCapital > 0) {
+        initialCapital = payload.initialCapital;
+      }
+      // Un backup antiguo no trae cambios de capital: la lista queda vacía. Si trae algo raro, se sanea igual que al arrancar.
+      capitalEvents = Array.isArray(payload.capitalEvents) ? sanitizeCapitalEvents(payload.capitalEvents) : [];
+      ok = saveTradesToStorage() && saveCapitalToStorage(initialCapital) && saveCapitalEventsToStorage();
     }
-
-    trades = importedTrades;
-    if (typeof payload.initialCapital === 'number' && payload.initialCapital > 0) {
-      initialCapital = payload.initialCapital;
+    if (ok && hasFinance) {
+      finance = importedFinance;
+      ok = saveFinanceToStorage();
     }
-    // Un backup antiguo no trae cambios de capital: la lista queda vacía. Si trae algo raro, se sanea igual que al arrancar.
-    capitalEvents = Array.isArray(payload.capitalEvents) ? sanitizeCapitalEvents(payload.capitalEvents) : [];
-    const okTrades = saveTradesToStorage();
-    const okCapital = saveCapitalToStorage(initialCapital);
-    const okEvents = saveCapitalEventsToStorage();
-    if (!okTrades || !okCapital || !okEvents) {
+    if (!ok) {
+      // El aviso ya lo ha mostrado la función de guardado que falló. Todo vuelve a como estaba antes de importar.
       trades = previousTrades;
       initialCapital = previousCapital;
       capitalEvents = previousCapitalEvents;
+      finance = previousFinance;
+      STORAGE_KEYS.forEach(k => {
+        try {
+          if (previousStorage[k] === null) localStorage.removeItem(k);
+          else if (localStorage.getItem(k) !== previousStorage[k]) localStorage.setItem(k, previousStorage[k]);
+        } catch (e) { console.error('No se pudo restaurar', k, e); }
+      });
       event.target.value = '';
       return;
     }

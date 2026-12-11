@@ -98,8 +98,11 @@ async function snapshot(page) {
     });
 
     // Curvas: se interceptan moveTo/lineTo/fillText del canvas durante renderChart()
+    // measureText devuelve un ancho fijo por carácter: el margen del eje depende del ancho del texto y ese ancho
+    // cambia ±1 px según las fuentes de cada máquina. Así la foto es la misma en cualquier equipo.
     const proto = CanvasRenderingContext2D.prototype;
-    const orig = { moveTo: proto.moveTo, lineTo: proto.lineTo, fillText: proto.fillText };
+    const orig = { moveTo: proto.moveTo, lineTo: proto.lineTo, fillText: proto.fillText, measureText: proto.measureText };
+    proto.measureText = function (t) { const m = orig.measureText.apply(this, arguments); return { ...m, width: String(t).length * 7 }; };
     let log = [];
     proto.moveTo = function (x, y) { log.push(['m', r3(x), r3(y)]); return orig.moveTo.apply(this, arguments); };
     proto.lineTo = function (x, y) { log.push(['l', r3(x), r3(y)]); return orig.lineTo.apply(this, arguments); };
@@ -114,7 +117,7 @@ async function snapshot(page) {
         });
       });
     } finally {
-      proto.moveTo = orig.moveTo; proto.lineTo = orig.lineTo; proto.fillText = orig.fillText;
+      proto.moveTo = orig.moveTo; proto.lineTo = orig.lineTo; proto.fillText = orig.fillText; proto.measureText = orig.measureText;
     }
 
     // Restaurar el estado de pantalla

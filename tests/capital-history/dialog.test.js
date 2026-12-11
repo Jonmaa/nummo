@@ -335,6 +335,7 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
     if (colPos !== 'rgb(87, 185, 138)' || colNeg !== 'rgb(199, 84, 80)') problems.push({ colPos, colNeg });
     // Apoyo de AC-UC01-9: mismos estilos que el modal de capital inicial (sin foco en el campo, que cambia el borde)
     await p.evaluate(() => document.activeElement && document.activeElement.blur());
+    await p.waitForTimeout(400);   // el borde vuelve de dorado a gris con una transición: medir cuando ha terminado
     const pairs = [['#capitalUpdateTitle', '#capitalModalTitle', ['fontFamily', 'color', 'fontSize']],
       ['#lbl-capital-update-input', '#lbl-capital-input', ['fontFamily', 'color', 'fontSize']],
       ['#f-capital-update', '#f-capital', ['fontFamily', 'color', 'fontSize', 'backgroundColor', 'borderColor']],

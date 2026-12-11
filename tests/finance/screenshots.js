@@ -40,6 +40,24 @@ const OUT = path.join(__dirname, 'shots');
   await p.evaluate(() => { toggleHideBalance(); switchFinanceTab('goals'); });
   await shot(p, 'goals-hidden-1280.png');
 
+  // Cuenta vinculada con Trading (AC-UC12-10): datos inventados, "hoy" = 15/10/2026 y tipo de cambio simulado (no sale a internet)
+  const finLink = {
+    version: 1,
+    accounts: [
+      { id: 'bank', name: 'Banco Uno', group: 'liquidity', linked: false },
+      { id: 'broker', name: 'Bróker', group: 'investments', linked: true },
+      { id: 'gold', name: 'Oro físico', group: 'investments', linked: false }
+    ],
+    months: { '2026-08': { bank: 900, broker: 3800, gold: 500 }, '2026-09': { bank: 1000, broker: 4000, gold: 500 }, '2026-10': { bank: 1100, broker: 4100, gold: 500 } },
+    historyTotals: {}, goals: [], fx: null
+  };
+  p = await openFinance(browser, {
+    finance: finLink, viewport, now: '2026-10-15T12:00:00',
+    beforeLoad: (page) => page.route('https://api.frankfurter.dev/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ date: '2026-10-15', base: 'USD', quote: 'EUR', rate: 0.9 }) }))
+  });
+  await p.waitForFunction(() => !fxState.inFlight);
+  await shot(p, 'link-es-1280.png');
+
   await browser.close();
   console.log('Capturas escritas:\n' + written.map((f) => ' - ' + path.relative(process.cwd(), f)).join('\n'));
 })().catch((e) => { console.error(e); process.exit(2); });

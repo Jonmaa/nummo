@@ -25,10 +25,11 @@ async function launch() {
 //   trades, initialCapital, lang, events (array -> JSON, o string tal cual)
 //   now, timezoneId, viewport  -> contexto del navegador
 //   rawStorage                  -> { clave: cadena } sembrado tal cual (sustituye a lo anterior)
+//   beforeLoad(page, context)   -> se ejecuta antes de la primera carga (rutas simuladas, etc.)
 async function openApp(browser, url, opts = {}) {
   const {
     trades = [], initialCapital = 5000, lang = 'es', events,
-    now = DEFAULT_NOW, timezoneId, viewport, rawStorage
+    now = DEFAULT_NOW, timezoneId, viewport, rawStorage, beforeLoad
   } = opts;
   const ctxOpts = {};
   if (timezoneId) ctxOpts.timezoneId = timezoneId;
@@ -39,6 +40,7 @@ async function openApp(browser, url, opts = {}) {
   page.__consoleErrors = [];
   page.on('pageerror', (err) => page.__errors.push(String(err && err.message || err)));
   page.on('console', (msg) => { if (msg.type() === 'error') page.__consoleErrors.push(msg.text()); });
+  if (beforeLoad) await beforeLoad(page, context);   // p. ej. page.route() antes de la primera carga (Fase 2: tipo de cambio simulado)
   await page.clock.install({ time: new Date(now) });
   await page.goto(url);
 

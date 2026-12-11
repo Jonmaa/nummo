@@ -34,7 +34,29 @@ if (want('patrimony')) {
   }
   for (const [key, v] of Object.entries(exp.historyTotals)) check(`patrimony/${key}/history-total`, C.finPatrimony(fin, key), v);
 }
-// Las secciones evolution, investments y goals se añaden en las iteraciones 3 y 4.
+if (want('evolution')) {
+  for (const [key, v] of Object.entries(exp.evolution.months)) check(`evolution/${key}`, C.finPatrimony(fin, key), v);
+  const series = C.finEvolutionSeries(fin);
+  check('evolution/points', series.length, Object.keys(exp.evolution.months).length);
+  for (const [year, e] of Object.entries(exp.evolution.years)) {
+    const s = C.finYearSummary(fin, Number(year));
+    check(`evolution/${year}/from-to`, s && (s.from === e.from && s.to === e.to ? 1 : 0), 1);
+    check(`evolution/${year}/delta`, s && s.delta, e.delta);
+    check(`evolution/${year}/pct`, s && s.pct, e.pct, 'pct');
+  }
+}
+if (want('investments')) {
+  for (const [key, e] of Object.entries(exp.investments)) {
+    const d = C.finInvestmentShares(fin, key);
+    check(`investments/${key}/total`, d.total, e.total);
+    for (const [id, r] of Object.entries(e.rows)) {
+      const row = d.rows.find(x => x.id === id);
+      check(`investments/${key}/${id}/value`, row && row.value, r.value);
+      check(`investments/${key}/${id}/pct`, row && row.pct, r.pct, 'pct');
+    }
+  }
+}
+// La sección goals se añade en la iteración 4.
 
 console.log(`\n=== ${pass} PASS, ${fail} FAIL ===`);
 process.exit(fail > 0 ? 1 : 0);

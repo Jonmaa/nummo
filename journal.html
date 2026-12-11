@@ -189,10 +189,6 @@
     <button class="btn btn-ghost" id="btn-hide-balance" style="padding:6px 10px; font-size:11px; display:flex; align-items:center;" onclick="toggleHideBalance()" title="Ocultar balance">
       <span id="hide-balance-icon" style="display:flex; align-items:center;"></span>
     </button>
-    <div class="mode-toggle" id="lang-toggle">
-      <button class="mode-btn active" id="lang-btn-es" onclick="applyLanguage('es')">ES</button>
-      <button class="mode-btn" id="lang-btn-en" onclick="applyLanguage('en')">EN</button>
-    </div>
     <button class="btn btn-ghost" style="padding:6px 12px; font-size:11px;" onclick="exportData()">⬇ <span id="txt-export">Exportar</span></button>
     <label class="btn btn-ghost" style="padding:6px 12px; font-size:11px; cursor:pointer; margin:0;">
       ⬆ <span id="txt-import">Importar</span>
@@ -514,12 +510,12 @@
 <script>
 // Funciones de formateo numérico de estilo Español
 function fmt(num) {
-  const locale = lang === 'en' ? 'en-US' : 'es-ES';
+  const locale = 'es-ES';
   return parseFloat(num).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function fmtPrice(num) {
   if (!num) return '—';
-  const locale = lang === 'en' ? 'en-US' : 'es-ES';
+  const locale = 'es-ES';
   return parseFloat(num).toLocaleString(locale, { maximumFractionDigits: 5 });
 }
 
@@ -534,8 +530,9 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// ─── Internacionalización (ES/EN) ───
-let lang = localStorage.getItem('tradelog_lang') || 'es';
+// ─── Textos (la app es solo en español desde el 11/12/2026) ───
+// La clave de idioma que guardaron versiones anteriores ya no se lee ni se escribe: si existe, se deja como está.
+const lang = 'es';
 
 const I18N = {
   es: {
@@ -667,166 +664,30 @@ const I18N = {
     search_label: "Buscar",
     history_count: "{shown} de {total} operaciones",
     no_trades_match: "Ninguna operación coincide con el filtro o la búsqueda."
-  },
-  en: {
-    app_title: "Trading Diary — Trader's Journal",
-    export: "Export",
-    import: "Import",
-    tab_journal: "History",
-    tab_stats: "Performance",
-    tab_calendar: "Calendar",
-    your_trades: "Your Trades",
-    new_trade: "New Trade",
-    th_date: "Date",
-    th_symbol: "Symbol",
-    th_dir: "Dir.",
-    th_setup: "Pattern / Setup",
-    th_entry: "Entry",
-    th_stop: "Stop",
-    th_exit: "Exit",
-    th_result: "Result (R)",
-    th_pnl: "P&L $",
-    th_photo: "Chart",
-    th_action: "Action",
-    no_trades: "No trades recorded.",
-    no_image: "No image",
-    dollars: "Dollars",
-    r_multiples: "Multiples",
-    edit: "Edit",
-    note: "Note",
-    delete_label: "Delete",
-    initial_capital: "Initial Base Capital",
-    current_capital: "Current Capital",
-    ytd_return: "YTD Return",
-    ytd_r: "YTD Total R",
-    current_month: "Current Month",
-    month_r: "Month R",
-    win_rate: "Win Rate",
-    current_streak: "Current Streak",
-    monthly_breakdown: "Monthly Breakdown",
-    month: "Month",
-    net_usd: "Net ($)",
-    return_pct: "Return (%)",
-    r_total: "Total R",
-    r_avg: "Avg R",
-    equity_curve: "Equity Curve",
-    r_curve: "Cumulative R Curve",
-    chart_period_today: "Today",
-    chart_period_week: "Week",
-    chart_period_month: "Month",
-    chart_period_year: "Year",
-    chart_period_all: "All",
-    chart_window_all_trades: "All closed trades",
-    no_data: "No data",
-    trades_with_r_year: "{n} trades with R this year",
-    trades_with_r_month: "{n} trades with R this month",
-    net_ytd: "Net YTD: ",
-    net_month: "Net month: ",
-    calendar_title: "Results Calendar",
-    week_short_usd: "$ wk",
-    week_short_r: "R wk",
-    one_r_hint: "1R = 1% of capital = {amount}",
-    calendar_month_total_label: "This month's total",
-    calendar_month_total_empty: "This month's total: \u2014",
-    cal_day_trades_count: "Trades: {n}",
-    register_trade: "Record Trade",
-    date: "Date",
-    symbol_label: "Symbol (e.g. NQ)",
-    direction: "Direction",
-    setup_label: "Pattern / Setup",
-    setup_placeholder: "Choose or type a new one...",
-    pnl_label: "Final Realized P&L ($)",
-    entry_price: "Entry Price",
-    stop_price: "Initial Stop Loss",
-    exit_price: "Exit Price",
-    notes_label: "Notes (Management & emotions)",
-    chart_capture: "Chart Screenshot",
-    upload_text: "Drag an image, click to upload it, or paste with Ctrl+V (⌘V) — copy the image in TradingView (camera icon → Copy image) and paste it here",
-    cancel: "Cancel",
-    save_trade: "Save Trade",
-    close: "Close",
-    notes_title: "Notes",
-    corrupted_data: "Your saved trades couldn't be read (the data appeared to be corrupted). An empty history has been started so the app doesn't break; your original data is still in the browser's storage and has not been deleted.",
-    storage_full_trade: "The change couldn't be saved: the browser's storage is full or blocked. This trade was NOT saved — consider exporting your data and freeing up space (e.g. large screenshots).",
-    storage_full_capital: "The initial capital couldn't be saved (storage full or blocked). The value was not saved.",
-    storage_full_capital_events: "The capital change couldn't be saved (storage full or blocked). It was not saved.",
-    remove_image_btn: "Remove image",
-    optimize_images_btn: "Optimize images",
-    optimize_images_none: "There are no saved screenshots to optimize.",
-    optimize_images_confirm: "{n} already-saved screenshots will be recompressed to free up space. This slightly reduces their visual quality but they remain perfectly readable. Continue?",
-    optimize_images_done: "Done: {n} screenshots were optimized, freeing approx. {kb} KB of space.",
-    import_invalid_json: "The file isn't a valid Trading Diary backup (invalid JSON).",
-    import_invalid_format: "The file doesn't have the expected format of a Trading Diary backup.",
-    import_confirm: "{n} trades will be imported and will replace your current history. Continue?",
-    import_done: "Import completed.",
-    capital_prompt: "Enter your Initial Base Capital (e.g. 10100 or 10100.50):",
-    capital_invalid: "Please enter a valid number without unusual formatting.",
-    edit_capital_title: "Edit Initial Base Capital",
-    edit_capital_hint: "Click to edit",
-    capital_history_title: "Capital changes",
-    capital_history_empty: "No capital changes recorded yet.",
-    capital_event_capital: "Capital {amount}",
-    capital_event_adjustment: "Adjustment {amount}",
-    capital_event_oner: "1R {amount}",
-    capital_event_oner_none: "1R —",
-    capital_event_delete_hint: "Delete this capital change",
-    capital_event_delete_confirm: "Delete the capital change of {date} (capital {capital}, adjustment {adjustment})? Figures will go back to what they were without it. Your trades are not modified.",
-    update_capital_title: "Update capital",
-    update_capital_label: "My capital today",
-    update_capital_hint: "Click to update",
-    update_capital_adjust: "Adjustment: {amount} (not counted as profit or loss)",
-    update_capital_no_adjust: "No adjustment: this is your current capital.",
-    update_capital_rebase: "Recalculate 1R from today",
-    update_capital_oner_change: "1R: {from} → {to} (1% of {capital})",
-    update_capital_oner_keep: "1R stays at {amount}",
-    update_capital_note: "Applies from today. Earlier trades keep their capital and 1R.",
-    capital_initial_warning: "This corrects your starting capital and recalculates your whole history (curve, R and %). For a currency change or later capital changes, use “{card}”.",
-    hide_balance_hint: "Hide balance",
-    show_balance_hint: "Show balance",
-    capital_placeholder: "e.g. 10100 or 10100.50",
-    save: "Save",
-    symbol_required: "Symbol is required.",
-    confirm_delete: "Are you sure you want to delete this trade?",
-    pagination_prev: "Previous",
-    pagination_next: "Next",
-    pagination_label: "Page {page} of {total}",
-    filter_all: "All",
-    filter_open: "Open",
-    filter_closed: "Closed",
-    search_placeholder: "Search symbol, setup, notes...",
-    search_label: "Search",
-    history_count: "{shown} of {total} trades",
-    no_trades_match: "No trades match the current filter or search."
   }
 };
 
 const MONTH_NAMES_SHORT = {
-  es: ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
-  en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+  es: ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]
 };
 const MONTH_NAMES_FULL = {
-  es: ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],
-  en: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+  es: ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"]
 };
-const WEEKDAY_LETTERS = { es: ['L','M','X','J','V','S','D'], en: ['M','T','W','T','F','S','S'] };
+const WEEKDAY_LETTERS = { es: ['L','M','X','J','V','S','D'] };
 const SETUP_DEFAULTS = {
-  es: ["Rebote AVWAP", "Pullback EMA", "Rotura Momentum", "6/20", "Pivot 15'", "Pivot 30'"],
-  en: ["AVWAP Bounce", "EMA Pullback", "Momentum Breakout", "6/20", "Pivot 15'", "Pivot 30'"]
+  es: ["Rebote AVWAP", "Pullback EMA", "Rotura Momentum", "6/20", "Pivot 15'", "Pivot 30'"]
 };
+// Etiquetas por defecto que guardaron versiones en inglés: solo sirven para reconocerlas (mismo orden que SETUP_DEFAULTS.es).
+const SETUP_LEGACY_EN = ["AVWAP Bounce", "EMA Pullback", "Momentum Breakout"];
 
-// Índice idioma-independiente de los patrones por defecto: permite reconocer que
-// "Rebote AVWAP" (es) y "AVWAP Bounce" (en) son el MISMO patrón. Sin esto, al
-// guardar un trade con el patrón por defecto en un idioma y luego cambiar de
-// idioma, el patrón quedaba "duplicado" (aparecía una vez en cada idioma en el
-// listado de sugerencias y en el Historial).
+// Índice de los patrones por defecto: permite reconocer que "AVWAP Bounce" (guardado por una versión
+// en inglés) y "Rebote AVWAP" son el MISMO patrón, para que no aparezca duplicado en las sugerencias
+// ni en el Historial.
 const SETUP_DEFAULT_INDEX = new Map();
-Object.keys(SETUP_DEFAULTS).forEach(langKey => {
-  SETUP_DEFAULTS[langKey].forEach((label, idx) => {
-    SETUP_DEFAULT_INDEX.set(label.trim().toLowerCase(), idx);
-  });
-});
+SETUP_DEFAULTS.es.forEach((label, idx) => SETUP_DEFAULT_INDEX.set(label.trim().toLowerCase(), idx));
+SETUP_LEGACY_EN.forEach((label, idx) => SETUP_DEFAULT_INDEX.set(label.trim().toLowerCase(), idx));
 
-// Si el patrón guardado coincide con uno de los defaults (en cualquier idioma),
+// Si el patrón guardado coincide con uno de los defaults (en español o en inglés antiguo),
 // devuelve su versión en targetLang. Los patrones personalizados (texto libre que
 // no coincide con ningún default) se devuelven sin tocar.
 function localizeSetup(setupText, targetLang) {
@@ -837,7 +698,7 @@ function localizeSetup(setupText, targetLang) {
 }
 
 function i18n(key, vars) {
-  let s = (I18N[lang] && I18N[lang][key]) || (I18N.es && I18N.es[key]) || key;
+  let s = I18N.es[key] || key;
   if (vars) {
     Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
   }
@@ -1342,24 +1203,20 @@ document.addEventListener('DOMContentLoaded', () => {
   migrateLegacyImagesToIndexedDb().catch((e) => {
     console.error('Fallo migrando capturas antiguas a IndexedDB:', e);
   }).finally(() => {
-    applyLanguage(lang);
+    applyLanguage();
   });
 });
 
 function updateHeaderDate() {
-  const locale = lang === 'en' ? 'en-US' : 'es-ES';
+  const locale = 'es-ES';
   document.getElementById('currentDate').textContent = new Date().toLocaleDateString(locale, { weekday:'long', day:'numeric', month:'long' });
 }
 
-function applyLanguage(newLang) {
-  lang = newLang;
-  try { localStorage.setItem('tradelog_lang', lang); } catch (e) { console.error('Error guardando idioma:', e); }
+function applyLanguage() {
   document.documentElement.lang = lang;
   monthNames = MONTH_NAMES_SHORT[lang];
   fullMonthNames = MONTH_NAMES_FULL[lang];
 
-  document.getElementById('lang-btn-es').classList.toggle('active', lang === 'es');
-  document.getElementById('lang-btn-en').classList.toggle('active', lang === 'en');
 
   document.title = i18n('app_title');
   document.getElementById('txt-export').textContent = i18n('export');
@@ -1659,7 +1516,7 @@ function formatDate(d) {
   if (!d) return '—';
   const [y, m, day] = d.split('-');
   const yy = y.slice(2);
-  return lang === 'en' ? `${m}/${day}/${yy}` : `${day}/${m}/${yy}`;
+  return `${day}/${m}/${yy}`;
 }
 
 function configurarCapital() {

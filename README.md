@@ -12,7 +12,7 @@ Trading Diary es una aplicación web de una sola página para registrar tus oper
 - **Capturas de gráfico**: sube una imagen o pégala directamente con `Ctrl+V` / `⌘V` (por ejemplo, copiada desde TradingView con el icono de cámara → "Copiar imagen").
 - **Estadísticas de rendimiento**: capital inicial y actual, rentabilidad YTD y mensual, win rate, racha actual, desglose mensual y curva de equidad — todo visible en $ o en múltiplos R.
 - **Calendario de resultados**: vista mensual con el resultado de cada día y un resumen semanal, también en $ o en R.
-- **Idioma ES/EN**: botón en la cabecera para cambiar el idioma de la interfaz, que además adapta el formato numérico (1.234,56 vs 1,234.56) y de fecha (dd/mm/aa vs mm/dd/aa).
+- **Solo en español**: la interfaz, los importes (1.234,56) y las fechas (dd/mm/aa) están siempre en español.
 - **Exportar / Importar**: backup completo del historial en un archivo JSON.
 
 ## Uso
@@ -35,4 +35,4 @@ Las únicas dependencias externas son las tipografías (Manrope e IBM Plex Mono)
 
 ## Datos y privacidad
 
-Las operaciones, el capital inicial, el idioma elegido y las capturas de gráfico se guardan exclusivamente en el `localStorage` de tu navegador. La aplicación no envía ningún dato a servidores externos. Al limpiar los datos del navegador (o cambiar de navegador/equipo) se pierde el historial guardado, por lo que se recomienda exportar backups periódicamente.
+Las operaciones, el capital inicial y las capturas de gráfico se guardan exclusivamente en el `localStorage` de tu navegador. La aplicación no envía ningún dato a servidores externos. Al limpiar los datos del navegador (o cambiar de navegador/equipo) se pierde el historial guardado, por lo que se recomienda exportar backups periódicamente.

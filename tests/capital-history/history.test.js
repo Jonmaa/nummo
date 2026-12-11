@@ -358,18 +358,15 @@ const deepEq = (a, b) => { try { nodeAssert.deepStrictEqual(a, b); return true; 
       'capital_history_title', 'capital_history_empty', 'capital_event_capital', 'capital_event_adjustment', 'capital_event_oner',
       'capital_event_oner_none', 'capital_event_delete_hint', 'capital_event_delete_confirm'
     ];
-    const SAME_ALLOWED = ['capital_event_capital', 'capital_event_oner', 'capital_event_oner_none'];
     const p = await open({ events: [ds.EV_PAST, ds.EV_REBASE] });
     if (NEW_KEYS.length !== 19) problems.push({ count: NEW_KEYS.length });
-    const dict = await p.evaluate((keys) => keys.map(k => ({ k, es: I18N.es[k], en: I18N.en[k] })), NEW_KEYS);
-    const holders = (s) => (String(s).match(/\{[^}]+\}/g) || []).sort().join(',');
-    for (const { k, es, en } of dict) {
-      if (typeof es !== 'string' || !es.trim() || typeof en !== 'string' || !en.trim()) { problems.push({ key: k, missing: { es, en } }); continue; }
-      if (holders(es) !== holders(en)) problems.push({ key: k, placeholders: [holders(es), holders(en)] });
-      if (es === en && !SAME_ALLOWED.includes(k)) problems.push({ key: k, sameText: es });
+    // La app es solo en español: cada clave nueva existe y no está vacía
+    const dict = await p.evaluate((keys) => keys.map(k => ({ k, es: I18N.es[k] })), NEW_KEYS);
+    for (const { k, es } of dict) {
+      if (typeof es !== 'string' || !es.trim()) problems.push({ key: k, missing: es });
     }
 
-    // La interfaz cambia de idioma (ES -> EN -> ES), con el diálogo abierto y datos escritos
+    // Todos los textos nuevos se ven en español, con el diálogo abierto y datos escritos (sin marcadores {…} sin sustituir)
     const watch = watchDialogs(p, { accept: false });
     await openDialog(p);
     await p.fill('#f-capital-update', '6000');
@@ -400,21 +397,18 @@ const deepEq = (a, b) => { try { nodeAssert.deepStrictEqual(a, b); return true; 
         listText: document.getElementById('capital-history-list').textContent
       };
     });
-    const seen = {};
-    for (const lng of ['es', 'en', 'es']) {
-      await p.evaluate((l) => applyLanguage(l), lng);
+    {
+      const lng = 'es';
       const u = await probeUI();
-      u.pairs.forEach(([got, want], i) => { if (got !== want || !got.trim()) problems.push({ lng, i, got, want }); });
+      u.pairs.forEach(([got, want], i) => { if (got !== want || !got.trim() || /\{[^}]*\}/.test(got)) problems.push({ lng, i, got, want }); });
+      if (!/Actualizar capital/.test(u.title)) problems.push({ title: u.title });
       // El texto de confirmación de borrado en el idioma activo
       const before = watch.messages.length;
       await p.click('.capital-event-row[data-event-id="1"] .row-action-btn', { timeout: 3000 });
       await p.waitForTimeout(150);
       const wantConfirm = await expectedConfirm(p, ds.EV_REBASE);
       if (watch.messages.length !== before + 1 || watch.messages[before] !== wantConfirm) problems.push({ lng, confirm: watch.messages.slice(before), wantConfirm });
-      seen[lng] = { title: u.title, list: u.listText, confirm: watch.messages[before] };
     }
-    if (seen.es.title === seen.en.title || seen.es.list === seen.en.list || seen.es.confirm === seen.en.confirm) problems.push({ notSwitching: seen });
-    if (!/Actualizar capital/.test(seen.es.title) || !/Update capital/.test(seen.en.title)) problems.push({ titles: seen });
     await p.context().close();
     assert('AC-UC05-7', problems.length === 0, problems);
   });

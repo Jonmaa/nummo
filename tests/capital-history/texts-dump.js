@@ -1,6 +1,6 @@
 // Material para el juicio humano de AC-UC04-6 (no comprueba nada).
 // Ejecuta: node tests/capital-history/texts-dump.js
-// Escribe en tests/capital-history/shots/: texts-es.txt, texts-en.txt, history-1280.png, history-390.png, history-hidden-1280.png
+// Escribe en tests/capital-history/shots/: texts-es.txt, history-1280.png, history-390.png, history-hidden-1280.png
 const fs = require('fs');
 const path = require('path');
 const { launch, openApp, APP_URL, watchDialogs } = require('./lib');
@@ -22,8 +22,8 @@ const EVENTS = [ds.EV_PAST, ds.EV_NEG, ds.EV_REBASE];
   const written = [];
   const open = (opts) => openApp(browser, APP_URL(), { trades: ds.trades, initialCapital: ds.INITIAL_CAPITAL, events: EVENTS, ...opts });
 
-  // Textos en cada idioma: las claves nuevas tal cual, y lo que el usuario ve de verdad (con importes reales)
-  for (const lng of ['es', 'en']) {
+  // Textos en español: las claves nuevas tal cual, y lo que el usuario ve de verdad (con importes reales)
+  for (const lng of ['es']) {
     const p = await open({ lang: lng });
     const d = watchDialogs(p, { accept: false });
     await p.evaluate(() => switchTab('stats'));

@@ -155,10 +155,7 @@ const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
     await p.evaluate(() => configurarCapital());
     const es = await text(p, '#capital-initial-note');
     const expectedEs = await t(p, 'capital_initial_warning', { card: await t(p, 'current_capital') });
-    await p.evaluate(() => applyLanguage('en'));
-    const en = await text(p, '#capital-initial-note');
-    assert('AC-UC01-8', es === expectedEs && es.includes('corrige el capital de partida') && es.includes('recalcula todo el historial') && es.includes('Capital Actual')
-      && en.includes('Current Capital') && en.includes('starting capital'), { es, en });
+    assert('AC-UC01-8', es === expectedEs && es.includes('corrige el capital de partida') && es.includes('recalcula todo el historial') && es.includes('Capital Actual'), { es });
     await p.context().close();
   }
 

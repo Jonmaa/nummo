@@ -246,6 +246,14 @@
   .form-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); }
   .form-input, .form-select, .form-textarea { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: var(--text-primary); font-size: 13px; outline: none; font-family: var(--sans); }
   .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--gold); }
+  /* Campos numéricos: solo se escribe el número (sin flechas, sin rueda del ratón) */
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+  .setup-combo { position: relative; display: flex; flex-direction: column; }
+  .setup-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50; margin: 0; padding: 4px; list-style: none; max-height: 300px; overflow-y: auto; background: var(--bg-secondary); border: 1px solid var(--gold); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+  .setup-menu[hidden] { display: none; }
+  .setup-menu li { padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+  .setup-menu li.active, .setup-menu li:hover { background: rgba(201,162,75,0.15); color: var(--gold); }
   .form-textarea { resize: vertical; min-height: 70px; }
   
   .upload-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 1.5rem; text-align: center; cursor: pointer; background: var(--bg-secondary); position: relative; transition: border-color 0.15s; }
@@ -656,7 +664,10 @@
 
         <div class="form-group">
           <label class="form-label" id="lbl-setup">Patrón / Setup</label>
-          <input type="text" class="form-input" id="f-setup" list="setup-list" placeholder="Elige o escribe uno nuevo..." onfocus="handleSetupFocus(this)" onblur="handleSetupBlur(this)">
+          <div class="setup-combo">
+            <input type="text" class="form-input" id="f-setup" placeholder="Elige o escribe uno nuevo..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="setup-menu" aria-autocomplete="list" onfocus="openSetupMenu()" onclick="openSetupMenu()" oninput="renderSetupMenu()" onkeydown="setupMenuKey(event)" onblur="closeSetupMenu()">
+            <ul class="setup-menu" id="setup-menu" role="listbox" hidden></ul>
+          </div>
           <datalist id="setup-list"></datalist>
         </div>
         <div class="form-group">
@@ -1081,7 +1092,7 @@ const MONTH_NAMES_FULL = {
 };
 const WEEKDAY_LETTERS = { es: ['L','M','X','J','V','S','D'] };
 const SETUP_DEFAULTS = {
-  es: ["Rebote AVWAP", "Pullback EMA", "Rotura Momentum", "6/20", "Pivot 15'", "Pivot 30'"]
+  es: ["Rebote AVWAP", "Pullback EMA", "Rotura Momentum", "6/20", "Pivot 15'", "Pivot 30'", "U&R"]
 };
 // Etiquetas por defecto que guardaron versiones en inglés: solo sirven para reconocerlas (mismo orden que SETUP_DEFAULTS.es).
 const SETUP_LEGACY_EN = ["AVWAP Bounce", "EMA Pullback", "Momentum Breakout"];
@@ -2754,22 +2765,72 @@ function updateSetupOptions() {
   datalist.innerHTML = uniqueSetups.map(s => `<option value="${escapeHtml(s)}">`).join('');
 }
 
-// Un <input list> nativo solo sugiere las opciones del datalist que coinciden
-// con el texto que ya hay escrito, así que si el campo Patrón/Setup ya tenía
-// un valor solo aparecía esa opción hasta borrar letras. Al enfocar, vaciamos
-// el campo momentáneamente para que el navegador muestre TODAS las opciones;
-// al salir del campo, si no se escribió ni eligió nada nuevo, se restaura el
-// valor que había.
-function handleSetupFocus(input) {
-  input.dataset.prevValue = input.value;
-  input.value = '';
+// Desplegable propio para Patrón/Setup (la lista nativa del navegador no se mostraba de forma fiable).
+// Al enfocar o hacer clic muestra TODAS las opciones; al escribir, filtra por lo tecleado.
+// La rueda del ratón y las flechas ↑↓ no deben cambiar el valor de los campos numéricos.
+document.addEventListener('wheel', e => {
+  const el = document.activeElement;
+  if (el && el.type === 'number' && e.target === el) el.blur();
+}, { passive: true });
+document.addEventListener('keydown', e => {
+  const el = e.target;
+  if (el && el.type === 'number' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) e.preventDefault();
+});
+
+let setupMenuIndex = -1;
+function setupMenuOptions() {
+  return [...document.querySelectorAll('#setup-list option')].map(o => o.value);
 }
-function handleSetupBlur(input) {
-  if (input.value === '' && input.dataset.prevValue) {
-    input.value = input.dataset.prevValue;
+function renderSetupMenu() {
+  const input = document.getElementById('f-setup');
+  const menu = document.getElementById('setup-menu');
+  if (!input || !menu) return;
+  const q = input.value.trim().toLowerCase();
+  const all = setupMenuOptions();
+  const exact = all.some(o => o.toLowerCase() === q);
+  const list = (q && !exact) ? all.filter(o => o.toLowerCase().includes(q)) : all;
+  setupMenuIndex = -1;
+  menu.innerHTML = list.map(o => `<li role="option" data-value="${escapeHtml(o)}">${escapeHtml(o)}</li>`).join('');
+  menu.hidden = list.length === 0;
+  input.setAttribute('aria-expanded', String(!menu.hidden));
+}
+function openSetupMenu() { renderSetupMenu(); }
+function closeSetupMenu() {
+  const menu = document.getElementById('setup-menu');
+  const input = document.getElementById('f-setup');
+  if (menu) menu.hidden = true;
+  if (input) input.setAttribute('aria-expanded', 'false');
+}
+function pickSetup(value) {
+  const input = document.getElementById('f-setup');
+  input.value = value;
+  closeSetupMenu();
+  input.focus();
+}
+function setupMenuKey(e) {
+  const menu = document.getElementById('setup-menu');
+  const items = [...menu.querySelectorAll('li')];
+  if (e.key === 'Escape') {
+    if (!menu.hidden) { closeSetupMenu(); e.stopPropagation(); }
+    return;
   }
-  delete input.dataset.prevValue;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (menu.hidden) renderSetupMenu();
+    const its = [...menu.querySelectorAll('li')];
+    if (!its.length) return;
+    setupMenuIndex = (setupMenuIndex + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
+    its.forEach((li, i) => li.classList.toggle('active', i === setupMenuIndex));
+    its[setupMenuIndex].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && !menu.hidden && setupMenuIndex >= 0 && items[setupMenuIndex]) {
+    e.preventDefault();
+    pickSetup(items[setupMenuIndex].dataset.value);
+  }
 }
+document.addEventListener('mousedown', e => {
+  const li = e.target.closest && e.target.closest('#setup-menu li');
+  if (li) { e.preventDefault(); pickSetup(li.dataset.value); }
+});
 
 function renderTable() {
   const tbody = document.getElementById('tradeTableBody');

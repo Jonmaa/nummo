@@ -99,6 +99,21 @@
   .fin-inv-amount, .fin-inv-pct { font-family: var(--mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
   .fin-inv-bar { height: 8px; background: var(--bg-hover); border-radius: 4px; overflow: hidden; }
   .fin-inv-bar-fill { height: 100%; background: var(--gold); border-radius: 4px; }
+  .fin-goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.5rem; }
+  .fin-goal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow); }
+  .fin-goal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .fin-goal-name { font-size: 15px; font-weight: 700; }
+  .fin-goal-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; font-family: var(--mono); }
+  .fin-goal-actions { display: flex; gap: 6px; }
+  .fin-goal-actions .row-action-btn { margin-right: 0; }
+  .fin-goal-pct { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--gold); margin: 14px 0 8px; font-variant-numeric: tabular-nums; }
+  .fin-goal-bar { height: 8px; background: var(--bg-hover); border-radius: 4px; overflow: hidden; }
+  .fin-goal-bar-fill { height: 100%; background: var(--gold); border-radius: 4px; }
+  .fin-goal-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); font-family: var(--mono); }
+  .fin-goal-done-badge { color: var(--green); font-weight: 700; font-family: var(--sans); }
+  .fin-goal-card--done .fin-goal-pct { color: var(--green); }
+  .fin-goal-card--done .fin-goal-bar-fill { background: var(--green); }
+  .fin-goal-chart { height: 200px; }
 
   /* ─── STATS TOOLBAR / MODE TOGGLE ─── */
   .stats-toolbar { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
@@ -417,6 +432,7 @@
       <button class="fin-tab-btn active" id="fin-btn-patrimony" onclick="switchFinanceTab('patrimony')">🏦 Patrimonio</button>
       <button class="fin-tab-btn" id="fin-btn-evolution" onclick="switchFinanceTab('evolution')">⏳ Evolución</button>
       <button class="fin-tab-btn" id="fin-btn-investments" onclick="switchFinanceTab('investments')">🥧 Inversiones</button>
+      <button class="fin-tab-btn" id="fin-btn-goals" onclick="switchFinanceTab('goals')">🎯 Objetivos</button>
     </div>
 
     <!-- FINANZAS · PATRIMONIO -->
@@ -483,6 +499,16 @@
         <div id="fin-inv-list"></div>
         <div class="fin-empty" id="fin-inv-empty" style="display:none; margin:0;"></div>
       </div>
+    </div>
+
+    <!-- FINANZAS · OBJETIVOS -->
+    <div id="fin-tab-goals" class="fin-tab-content">
+      <div class="fin-toolbar">
+        <div class="panel-title" id="fin-goals-title">Objetivos de patrimonio</div>
+        <button class="btn btn-primary" id="fin-new-goal" onclick="openFinanceGoal(null)">＋ Nuevo objetivo</button>
+      </div>
+      <div class="fin-empty" id="fin-goals-empty" style="display:none;"></div>
+      <div class="fin-goals-grid" id="fin-goals-list"></div>
     </div>
   </div><!-- /area-finance -->
 
@@ -658,6 +684,35 @@
   </div>
 </div>
 
+<!-- ─── MODAL DE OBJETIVO (FINANZAS) ─── -->
+<div class="modal-overlay" id="financeGoalModal" onclick="if (event.target.id === 'financeGoalModal') closeFinanceGoal()">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3 style="font-size:15px;" id="fin-goal-modal-title">Nuevo objetivo</h3>
+      <button class="action-btn" onclick="closeFinanceGoal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group full">
+        <label class="form-label" id="lbl-fin-goal-name" for="fin-goal-name">Nombre</label>
+        <input type="text" class="form-input" id="fin-goal-name" maxlength="60" autocomplete="off">
+      </div>
+      <div class="form-group full" style="margin-top:1rem;">
+        <label class="form-label" id="lbl-fin-goal-year" for="fin-goal-year">Año</label>
+        <input type="number" class="form-input" id="fin-goal-year" min="2000" max="2100" step="1">
+      </div>
+      <div class="form-group full" style="margin-top:1rem;">
+        <label class="form-label" id="lbl-fin-goal-target" for="fin-goal-target">Cantidad (€)</label>
+        <input type="text" class="form-input" id="fin-goal-target" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="fin-edit-error" id="fin-goal-error" role="alert" style="margin-top:1rem;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="fin-goal-cancel" onclick="closeFinanceGoal()">Cancelar</button>
+      <button class="btn btn-primary" id="fin-goal-save" onclick="saveFinanceGoal()">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // Funciones de formateo numérico de estilo Español
 function fmt(num) {
@@ -742,6 +797,25 @@ const I18N = {
     fin_col_share: "% del total",
     fin_total: "Total",
     fin_investments_empty: "Este mes no tiene inversiones registradas.",
+    fin_tab_goals: "Objetivos",
+    fin_goals_title: "Objetivos de patrimonio",
+    fin_new_goal: "Nuevo objetivo",
+    fin_edit_goal: "Editar objetivo",
+    fin_goal_name: "Nombre",
+    fin_goal_year: "Año",
+    fin_goal_target: "Cantidad (€)",
+    fin_goal_meta: "Para {year} · Objetivo {target}",
+    fin_goal_have: "Tienes {amount}",
+    fin_goal_missing: "Te faltan {amount}",
+    fin_goal_done: "Conseguido",
+    fin_goal_no_data: "Sin datos de patrimonio todavía",
+    fin_goals_empty: "Todavía no tienes objetivos. Crea uno con «Nuevo objetivo».",
+    fin_goal_invalid_name: "El nombre debe tener entre 1 y 60 caracteres.",
+    fin_goal_invalid_year: "El año debe estar entre 2000 y 2100.",
+    fin_goal_invalid_target: "La cantidad debe ser un importe mayor que 0 (por ejemplo 50.000).",
+    fin_goal_delete_hint: "Borrar objetivo",
+    fin_goal_delete_confirm: "¿Borrar el objetivo «{name}»?",
+    fin_goal_target_line: "Objetivo {amount}",
     your_trades: "Tus Operaciones",
     new_trade: "Nuevo Trade",
     th_date: "Fecha",
@@ -1566,6 +1640,36 @@ function finInvestmentShares(fin, key) {
   rows.sort((x, y) => (y.value - x.value) || x.name.localeCompare(y.name));
   return { total: totalC / 100, rows };
 }
+// Progreso de un objetivo con el patrimonio del último mes con datos. null si no hay datos.
+function finGoalProgress(fin, goal) {
+  const month = finLatestMonth(fin);
+  if (!month) return null;
+  const patrimony = finPatrimony(fin, month);
+  const missing = (finCents(goal.target) - finCents(patrimony)) / 100;
+  return { month, patrimony, pct: patrimony / goal.target * 100, missing, achieved: finCents(patrimony) >= finCents(goal.target) };
+}
+
+// Serie del gráfico. Objetivo del año en curso: un punto por mes (ene-dic de ese año).
+// Otro año: un punto por año, desde el primer año con datos hasta el del objetivo, con el último mes con datos de cada año.
+// currentMonthKey = 'AAAA-MM' local (se pasa como argumento para que la función siga siendo pura).
+function finGoalSeries(fin, goal, currentMonthKey) {
+  const curYear = Number(currentMonthKey.slice(0, 4));
+  if (goal.year === curYear) {
+    return { mode: 'monthly', points: Array.from({ length: 12 }, (_, i) => {
+      const key = finMonthKey(goal.year, i);
+      return { key, value: finHasData(fin, key) ? finPatrimony(fin, key) : null };
+    }) };
+  }
+  const ks = finDataMonths(fin);
+  const firstYear = ks.length ? Number(ks[0].slice(0, 4)) : goal.year;
+  const fromY = Math.min(firstYear, goal.year), toY = Math.max(firstYear, goal.year);
+  const points = [];
+  for (let y = fromY; y <= toY; y++) {
+    const inY = ks.filter(k => k.startsWith(`${y}-`));
+    points.push({ key: String(y), value: inY.length ? finPatrimony(fin, inY[inY.length - 1]) : null });
+  }
+  return { mode: 'yearly', points };
+}
 // ═══ FINANCE-CALC-END ═══
 
 // ─── Almacenamiento de Finanzas (clave propia; nunca toca las claves de Trading) ───
@@ -1669,6 +1773,17 @@ function applyLanguage() {
   document.getElementById('fin-new-account-name').placeholder = i18n('fin_account_name_placeholder');
   document.getElementById('fin-accounts-close').textContent = i18n('fin_close');
   if (document.getElementById('financeAccountsModal').classList.contains('open')) renderFinanceAccountsList();
+  document.getElementById('fin-btn-goals').textContent = '🎯 ' + i18n('fin_tab_goals');
+  document.getElementById('fin-goals-title').textContent = i18n('fin_goals_title');
+  document.getElementById('fin-new-goal').textContent = '＋ ' + i18n('fin_new_goal');
+  document.getElementById('lbl-fin-goal-name').textContent = i18n('fin_goal_name');
+  document.getElementById('lbl-fin-goal-year').textContent = i18n('fin_goal_year');
+  document.getElementById('lbl-fin-goal-target').textContent = i18n('fin_goal_target');
+  document.getElementById('fin-goal-cancel').textContent = i18n('cancel');
+  document.getElementById('fin-goal-save').textContent = i18n('save');
+  if (document.getElementById('financeGoalModal').classList.contains('open')) {
+    document.getElementById('fin-goal-modal-title').textContent = i18n(editingGoalId ? 'fin_edit_goal' : 'fin_new_goal');
+  }
   document.getElementById('h-operations').textContent = i18n('your_trades');
   document.getElementById('btn-new-trade').textContent = '+ ' + i18n('new_trade');
   document.getElementById('th-date').textContent = i18n('th_date');
@@ -1802,6 +1917,7 @@ function renderFinance() {
   if (financeTab === 'patrimony') renderPatrimony();
   else if (financeTab === 'evolution') renderEvolution();
   else if (financeTab === 'investments') renderInvestments();
+  else if (financeTab === 'goals') renderGoals();
 }
 
 // Cambia una copia, la sanea y la guarda; si el guardado falla, todo vuelve a como estaba.
@@ -1984,7 +2100,8 @@ function startFinanceCellEdit(td) {
 
 // ─── Gráfico de líneas de Finanzas (mismo estilo que la curva de equidad) ───
 // points: [{ label, value|null }]. Los null cortan la línea (no se dibujan como 0). target: línea discontinua opcional.
-function drawFinanceLineChart(canvas, { points, target = null, targetLabel = '', height = 300 }) {
+// labelMinSpacing (opcional): separación mínima en px entre etiquetas del eje X; sin él, una etiqueta cada ~56 px.
+function drawFinanceLineChart(canvas, { points, target = null, targetLabel = '', height = 300, labelMinSpacing = null }) {
   const ctx = canvas.getContext('2d');
   const W = canvas.offsetWidth, H = height;
   canvas.width = W; canvas.height = H;
@@ -2011,7 +2128,8 @@ function drawFinanceLineChart(canvas, { points, target = null, targetLabel = '',
     ctx.fillText(yLabels[t], padLeft - 8, y);
   }
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const stride = Math.ceil(points.length / Math.max(1, Math.floor(cw / 56)));
+  const stride = labelMinSpacing ? Math.max(1, Math.ceil(labelMinSpacing / (points.length > 1 ? cw / (points.length - 1) : cw)))
+                                 : Math.ceil(points.length / Math.max(1, Math.floor(cw / 56)));
   points.forEach((p, i) => { if (i % stride === 0 || i === points.length - 1) ctx.fillText(p.label, px(i), padTop + ch + 8); });
 
   if (target !== null) {
@@ -2161,6 +2279,86 @@ function deleteFinanceAccount(id) {
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.getElementById('financeAccountsModal').classList.contains('open')) closeFinanceAccounts();
+});
+
+// ─── Objetivos ───
+function renderGoals() {
+  const list = document.getElementById('fin-goals-list');
+  const empty = document.getElementById('fin-goals-empty');
+  const goals = finance.goals;
+  empty.style.display = goals.length ? 'none' : 'block';
+  empty.textContent = i18n('fin_goals_empty');
+  const cur = finCurrentMonthKey();
+  list.innerHTML = goals.map(g => {
+    const pr = finGoalProgress(finance, g);
+    const done = !!pr && pr.achieved;
+    const pctText = pr ? fmtPctFin(pr.pct, false) : '—';
+    const width = pr ? Math.max(0, Math.min(100, pr.pct)).toFixed(2) : '0';
+    const foot = !pr ? `<span>${i18n('fin_goal_no_data')}</span>`
+      : `<span class="fin-goal-have">${i18n('fin_goal_have', { amount: masked(fmtEur(pr.patrimony)) })}</span>`
+        + (done ? `<span class="fin-goal-done-badge">✓ ${i18n('fin_goal_done')}</span>`
+                : `<span class="fin-goal-missing">${i18n('fin_goal_missing', { amount: masked(fmtEur(pr.missing)) })}</span>`);
+    return `<div class="fin-goal-card${done ? ' fin-goal-card--done' : ''}" data-goal="${g.id}">`
+      + `<div class="fin-goal-head"><div><div class="fin-goal-name">${escapeHtml(g.name)}</div>`
+      + `<div class="fin-goal-meta">${i18n('fin_goal_meta', { year: g.year, target: masked(fmtEur(g.target)) })}</div></div>`
+      + `<div class="fin-goal-actions"><button class="row-action-btn" title="${escapeHtml(i18n('fin_edit_goal'))}" onclick="openFinanceGoal('${g.id}')">✎</button>`
+      + `<button class="row-action-btn danger" title="${escapeHtml(i18n('fin_goal_delete_hint'))}" onclick="deleteFinanceGoal('${g.id}')">${CAPITAL_EVENT_TRASH_SVG}</button></div></div>`
+      + `<div class="fin-goal-pct">${pctText}</div>`
+      + `<div class="fin-goal-bar"><div class="fin-goal-bar-fill" style="width:${width}%"></div></div>`
+      + `<div class="fin-goal-foot">${foot}</div>`
+      + `<canvas class="fin-chart fin-goal-chart" id="fin-goal-chart-${g.id}"></canvas></div>`;
+  }).join('');
+  goals.forEach(g => {
+    const s = finGoalSeries(finance, g, cur);
+    const points = s.points.map((p, i) => ({ label: s.mode === 'monthly' ? MONTH_NAMES_SHORT[lang][i] : p.key, value: p.value }));
+    drawFinanceLineChart(document.getElementById(`fin-goal-chart-${g.id}`), {
+      points, target: g.target, targetLabel: i18n('fin_goal_target_line', { amount: masked(fmtEur(g.target)) }), height: 200,
+      labelMinSpacing: s.mode === 'monthly' ? 20 : null   // 12 meses cortos: se dibujan todos mientras quepan
+    });
+  });
+}
+
+let editingGoalId = null;
+function openFinanceGoal(id) {
+  editingGoalId = id;
+  const g = id ? finance.goals.find(x => x.id === id) : null;
+  document.getElementById('fin-goal-modal-title').textContent = i18n(g ? 'fin_edit_goal' : 'fin_new_goal');
+  document.getElementById('fin-goal-name').value = g ? g.name : '';
+  document.getElementById('fin-goal-year').value = g ? g.year : Number(finCurrentMonthKey().slice(0, 4));
+  document.getElementById('fin-goal-target').value = g ? finValueForEdit(g.target) : '';
+  document.getElementById('fin-goal-error').textContent = '';
+  document.getElementById('financeGoalModal').classList.add('open');
+  setTimeout(() => document.getElementById('fin-goal-name').focus(), 0);
+}
+function closeFinanceGoal() {
+  if (document.activeElement && document.getElementById('financeGoalModal').contains(document.activeElement)) document.activeElement.blur();
+  document.getElementById('financeGoalModal').classList.remove('open');
+}
+function saveFinanceGoal() {
+  if (!document.getElementById('financeGoalModal').classList.contains('open')) return;
+  const errorEl = document.getElementById('fin-goal-error');
+  const name = document.getElementById('fin-goal-name').value.trim();
+  const year = Number(document.getElementById('fin-goal-year').value);
+  const target = parseMoneyInput(document.getElementById('fin-goal-target').value);
+  if (name.length < 1 || name.length > 60) { errorEl.textContent = i18n('fin_goal_invalid_name'); return; }
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) { errorEl.textContent = i18n('fin_goal_invalid_year'); return; }
+  if (Number.isNaN(target) || !(target > 0)) { errorEl.textContent = i18n('fin_goal_invalid_target'); return; }
+  const ok = finMutate(f => {
+    if (editingGoalId) { const g = f.goals.find(x => x.id === editingGoalId); if (g) Object.assign(g, { name, year, target }); }
+    else f.goals.push({ id: finNewId('goal'), name, year, target });
+  });
+  if (ok) closeFinanceGoal();
+}
+function deleteFinanceGoal(id) {
+  const g = finance.goals.find(x => x.id === id);
+  if (!g) return;
+  if (!confirm(i18n('fin_goal_delete_confirm', { name: g.name }))) return;   // Cancelar: no cambia nada
+  finMutate(f => { f.goals = f.goals.filter(x => x.id !== id); });
+}
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('financeGoalModal').classList.contains('open')) return;
+  if (e.key === 'Escape') closeFinanceGoal();
+  else if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#financeGoalModal') && e.target.tagName !== 'BUTTON') { e.preventDefault(); saveFinanceGoal(); }   // en un botón, Enter hace lo suyo (Cancelar cancela)
 });
 
 function refreshApp() {

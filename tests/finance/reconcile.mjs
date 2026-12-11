@@ -56,7 +56,16 @@ if (want('investments')) {
     }
   }
 }
-// La sección goals se añade en la iteración 4.
+if (want('goals')) {
+  check('goals/count', fin.goals.length, exp.goals.length);
+  exp.goals.forEach((e) => {
+    const g = fin.goals.find(x => x.id === e.id);
+    const p = g && C.finGoalProgress(fin, g);
+    check(`goals/${e.id}/pct`, p && p.pct, e.pct, 'pct');
+    check(`goals/${e.id}/missing`, p && p.missing, e.missing);
+    check(`goals/${e.id}/year-target`, g && (g.year === e.year && Math.round(g.target * 100) === Math.round(e.target * 100) ? 1 : 0), 1);
+  });
+}
 
 console.log(`\n=== ${pass} PASS, ${fail} FAIL ===`);
 process.exit(fail > 0 ? 1 : 0);

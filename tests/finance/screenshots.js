@@ -25,6 +25,21 @@ const OUT = path.join(__dirname, 'shots');
   await p.evaluate(() => switchTab('stats'));
   await shot(p, 'trading-stats-1280.png');
 
+  // Objetivos (AC-UC11-6): objetivos inventados sobre el conjunto de Finanzas
+  const GOALS = [
+    { id: 'g1', name: 'Corto plazo', year: 2026, target: 10000 },
+    { id: 'g2', name: 'Medio plazo', year: 2027, target: 15900 },
+    { id: 'g3', name: 'Conseguido', year: 2025, target: 5000 }
+  ];
+  const finGoals = Object.assign(F.clone(F.FINANCE), { goals: GOALS });
+  p = await openFinance(browser, { finance: finGoals, viewport });
+  await p.evaluate(() => switchFinanceTab('goals'));
+  await shot(p, 'goals-es-1280.png');
+
+  p = await openFinance(browser, { finance: finGoals, viewport });
+  await p.evaluate(() => { toggleHideBalance(); switchFinanceTab('goals'); });
+  await shot(p, 'goals-hidden-1280.png');
+
   await browser.close();
   console.log('Capturas escritas:\n' + written.map((f) => ' - ' + path.relative(process.cwd(), f)).join('\n'));
 })().catch((e) => { console.error(e); process.exit(2); });

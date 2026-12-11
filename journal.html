@@ -45,12 +45,44 @@
   /* ─── NAVIGATION TABS ─── */
   .container { max-width: 1400px; margin: 0 auto; padding: 2rem 2.5rem 4rem; }
   .tab-nav { display: flex; gap: 20px; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-  .tab-btn { background: transparent; color: var(--text-muted); border: none; font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px 20px; border-radius: 8px; transition: all 0.2s; font-family: var(--sans); }
-  .tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
-  .tab-btn.active { background: var(--bg-hover); color: var(--text-primary); border-bottom: 2px solid var(--gold); border-radius: 8px 8px 0 0; }
-  .tab-content { display: none; animation: fadeIn 0.3s; }
-  .tab-content.active { display: block; }
+  .tab-btn, .fin-tab-btn { background: transparent; color: var(--text-muted); border: none; font-size: 14px; font-weight: 600; cursor: pointer; padding: 10px 20px; border-radius: 8px; transition: all 0.2s; font-family: var(--sans); }
+  .tab-btn:hover, .fin-tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .tab-btn.active, .fin-tab-btn.active { background: var(--bg-hover); color: var(--text-primary); border-bottom: 2px solid var(--gold); border-radius: 8px 8px 0 0; }
+  .tab-content, .fin-tab-content { display: none; animation: fadeIn 0.3s; }
+  .tab-content.active, .fin-tab-content.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── PESTAÑAS PRINCIPALES ─── */
+  .main-nav { display: inline-flex; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 4px; gap: 4px; margin-bottom: 1.25rem; }
+  .main-nav-btn { background: transparent; border: none; color: var(--text-muted); font-family: var(--sans); font-size: 14px; font-weight: 700; padding: 9px 22px; border-radius: 8px; cursor: pointer; transition: background 0.15s, color 0.15s; }
+  .main-nav-btn:hover { color: var(--text-primary); }
+  .main-nav-btn.active { background: var(--bg-hover); color: var(--gold); }
+  .main-area { display: none; }
+  .main-area.active { display: block; }
+
+  /* ─── FINANZAS ─── */
+  .fin-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+  .fin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .fin-toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fin-empty { background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; color: var(--text-secondary); font-size: 13px; margin-bottom: 1rem; }
+  .fin-edit-error { color: var(--red); font-size: 12px; min-height: 18px; margin-bottom: 6px; }
+  .fin-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  .fin-table th { padding: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); background: var(--bg-secondary); border-bottom: 1px solid var(--border); text-align: right; }
+  .fin-table th.fin-col-current { color: var(--gold); }
+  .fin-table td { padding: 9px 12px; font-size: 12px; border-bottom: 1px solid var(--border-subtle); text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 96px; }
+  .fin-table .fin-col-account { position: sticky; left: 0; z-index: 1; text-align: left; font-family: var(--sans); font-size: 13px; background: var(--bg-card); min-width: 170px; }
+  .fin-table th.fin-col-account { background: var(--bg-secondary); }
+  .fin-group-row td { background: var(--bg-card); color: var(--text-secondary); font-family: var(--sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: left; padding-top: 16px; }
+  .fin-total-row td, .fin-total-row td.fin-col-account { font-weight: 600; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
+  .fin-patrimony-row td, .fin-patrimony-row td.fin-col-account { color: var(--gold); font-weight: 700; background: var(--bg-secondary); border-top: 1px solid var(--border); }
+  .fin-increment-row td.positive { color: var(--green); }
+  .fin-increment-row td.negative { color: var(--red); }
+  .fin-cell--editable { cursor: text; }
+  .fin-cell--editable:hover { background: var(--bg-hover); }
+  .fin-cell--future { color: var(--text-muted); cursor: default; }
+  .fin-cell-empty { color: var(--text-muted); }
+  .fin-cell-input { width: 100%; min-width: 84px; background: var(--bg-secondary); border: 1px solid var(--gold); border-radius: 6px; padding: 4px 6px; color: var(--text-primary); font-family: var(--mono); font-size: 12px; text-align: right; outline: none; }
+  .fin-cell-input--error { border-color: var(--red); }
 
   /* ─── STATS TOOLBAR / MODE TOGGLE ─── */
   .stats-toolbar { display: flex; justify-content: flex-end; margin-bottom: 1.25rem; }
@@ -202,7 +234,13 @@
 </header>
 
 <div class="container">
-  
+
+  <div class="main-nav" id="main-nav" role="tablist">
+    <button class="main-nav-btn" id="main-btn-finance" role="tab" onclick="switchMainTab('finance')">💼 Finanzas</button>
+    <button class="main-nav-btn active" id="main-btn-trading" role="tab" onclick="switchMainTab('trading')">📈 Trading</button>
+  </div>
+
+  <div id="area-trading" class="main-area active">
   <div class="tab-nav">
     <button class="tab-btn active" id="btn-journal" onclick="switchTab('journal')">📖 Historial</button>
     <button class="tab-btn" id="btn-stats" onclick="switchTab('stats')">📊 Rendimiento</button>
@@ -356,6 +394,52 @@
       <div class="cal-grid" id="calendarGrid"></div>
     </div>
   </div>
+  </div><!-- /area-trading -->
+
+  <div id="area-finance" class="main-area">
+    <div class="tab-nav">
+      <button class="fin-tab-btn active" id="fin-btn-patrimony" onclick="switchFinanceTab('patrimony')">🏦 Patrimonio</button>
+    </div>
+
+    <!-- FINANZAS · PATRIMONIO -->
+    <div id="fin-tab-patrimony" class="fin-tab-content active">
+      <div class="fin-summary">
+        <div class="stat-card">
+          <div class="stat-label" id="fin-label-patrimony">Patrimonio total</div>
+          <div class="stat-value gold" id="fin-card-patrimony">—</div>
+          <div class="stat-sub" id="fin-card-patrimony-sub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="fin-label-liquidity">% de liquidez</div>
+          <div class="stat-value neutral" id="fin-card-liquidity">—</div>
+          <div class="stat-sub" id="fin-card-liquidity-sub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="fin-label-increment">Incremento mensual</div>
+          <div class="stat-value neutral" id="fin-card-increment">—</div>
+          <div class="stat-sub" id="fin-card-increment-sub">—</div>
+        </div>
+      </div>
+      <div class="fin-toolbar">
+        <div class="cal-controls">
+          <button id="fin-year-prev" onclick="changeFinanceYear(-1)" aria-label="Año anterior">‹</button>
+          <span class="cal-month-label" id="fin-year-label">—</span>
+          <button id="fin-year-next" onclick="changeFinanceYear(1)" aria-label="Año siguiente">›</button>
+        </div>
+        <div class="fin-toolbar-actions" id="fin-toolbar-actions">
+          <button class="btn btn-ghost" id="fin-start-month" style="display:none;" onclick="startNextFinanceMonth()"></button>
+        </div>
+      </div>
+      <div class="fin-empty" id="fin-empty" style="display:none;"></div>
+      <div class="fin-edit-error" id="fin-edit-error" role="alert"></div>
+      <div class="table-wrapper">
+        <table class="fin-table" id="fin-table">
+          <thead id="fin-table-head"></thead>
+          <tbody id="fin-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /area-finance -->
 
 </div>
 
@@ -542,6 +626,32 @@ const I18N = {
     tab_journal: "Historial",
     tab_stats: "Rendimiento",
     tab_calendar: "Calendario",
+    main_tab_finance: "Finanzas",
+    main_tab_trading: "Trading",
+    fin_tab_patrimony: "Patrimonio",
+    fin_group_liquidity: "Liquidez",
+    fin_group_investments: "Inversiones",
+    fin_group_debt: "Deuda",
+    fin_total_of: "Total {group}",
+    fin_row_patrimony: "Patrimonio total",
+    fin_row_increment: "Incremento",
+    fin_col_account: "Cuenta",
+    fin_card_liquidity: "% de liquidez",
+    fin_card_liquidity_sub: "Liquidez: {amount}",
+    fin_card_increment: "Incremento mensual",
+    fin_card_increment_sub: "{amount} respecto a {month}",
+    fin_no_group_accounts: "Sin cuentas",
+    fin_empty: "Todavía no hay datos de Finanzas. Usa «Importar» para cargar un backup con tus datos.",
+    fin_start_month: "Empezar {month}",
+    fin_start_month_hint: "Copia los saldos de {from} para que solo cambies lo que se ha movido",
+    fin_edit_hint: "Haz clic para editar",
+    fin_hidden_edit_hint: "Desactiva «Ocultar balance» para editar",
+    fin_future_hint: "Mes futuro: todavía no se puede anotar",
+    fin_history_total_hint: "Total sin desglose por cuentas",
+    fin_invalid_amount: "Importe no válido: «{value}». Ejemplos válidos: 1.234,56 · 1234,56 · 1234.56",
+    fin_prev_year: "Año anterior",
+    fin_next_year: "Año siguiente",
+    storage_full_finance: "No se pudieron guardar los datos de Finanzas (almacenamiento lleno o bloqueado). No se ha guardado.",
     your_trades: "Tus Operaciones",
     new_trade: "Nuevo Trade",
     th_date: "Fecha",
@@ -1173,8 +1283,164 @@ function importData(event) {
   reader.readAsText(file);
 }
 
+// ═══ FINANCE-CALC-START — cálculo puro de Finanzas (sin DOM ni globales; lo usa también tests/finance/reconcile.mjs) ═══
+const FIN_GROUPS = ['liquidity', 'investments', 'debt'];
+const FIN_MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const FIN_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+
+function finEmpty() { return { version: 1, accounts: [], months: {}, historyTotals: {}, goals: [], fx: null }; }
+function finCents(n) { return Math.round(n * 100); }
+function finMonthKey(year, monthIndex0) { return `${year}-${String(monthIndex0 + 1).padStart(2, '0')}`; }
+function finPrevMonthKey(key) { let [y, m] = key.split('-').map(Number); m -= 1; if (m === 0) { m = 12; y -= 1; } return finMonthKey(y, m - 1); }
+function finNextMonthKey(key) { let [y, m] = key.split('-').map(Number); m += 1; if (m === 13) { m = 1; y += 1; } return finMonthKey(y, m - 1); }
+function finIsDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+function finHasBreakdown(fin, key) { const m = fin.months[key]; return !!m && Object.keys(m).length > 0; }
+function finHasData(fin, key) { return finHasBreakdown(fin, key) || Object.prototype.hasOwnProperty.call(fin.historyTotals, key); }
+
+// Totales de un mes. null = mes sin datos. Con desglose se suma en céntimos; si no, se usa el total histórico.
+function finMonthTotals(fin, key) {
+  if (finHasBreakdown(fin, key)) {
+    const m = fin.months[key];
+    const c = { liquidity: 0, investments: 0, debt: 0 };
+    fin.accounts.forEach(a => { if (typeof m[a.id] === 'number') c[a.group] += finCents(m[a.id]); });
+    return { liquidity: c.liquidity / 100, investments: c.investments / 100, debt: c.debt / 100,
+             patrimony: (c.liquidity + c.investments - c.debt) / 100, breakdown: true };
+  }
+  if (Object.prototype.hasOwnProperty.call(fin.historyTotals, key)) {
+    return { liquidity: null, investments: null, debt: null, patrimony: fin.historyTotals[key], breakdown: false };
+  }
+  return null;
+}
+function finPatrimony(fin, key) { const t = finMonthTotals(fin, key); return t ? t.patrimony : null; }
+
+// Incremento respecto al mes anterior (también entre años). null si falta alguno de los dos meses.
+// pct = null si el patrimonio anterior es 0.
+function finIncrement(fin, key) {
+  const cur = finPatrimony(fin, key);
+  const prev = finPatrimony(fin, finPrevMonthKey(key));
+  if (cur === null || prev === null) return null;
+  const delta = (finCents(cur) - finCents(prev)) / 100;
+  return { delta, pct: finCents(prev) === 0 ? null : delta / prev * 100 };
+}
+
+// Meses con datos (con desglose o con total histórico), ordenados.
+function finDataMonths(fin) {
+  const keys = new Set(Object.keys(fin.months).filter(k => finHasBreakdown(fin, k)));
+  Object.keys(fin.historyTotals).forEach(k => keys.add(k));
+  return [...keys].sort();
+}
+function finLatestMonth(fin) { const ks = finDataMonths(fin); return ks.length ? ks[ks.length - 1] : null; }
+
+// % de liquidez = liquidez / patrimonio. null si el mes no tiene desglose o el patrimonio es <= 0.
+function finLiquidityPct(fin, key) {
+  const t = finMonthTotals(fin, key);
+  if (!t || !t.breakdown || finCents(t.patrimony) <= 0) return null;
+  return t.liquidity / t.patrimony * 100;
+}
+
+// Lector ESTRICTO de importes: número con hasta 2 decimales, o NaN si hay cualquier ambigüedad.
+// Acepta: 1234 · 1234,56 · 1234.56 · 1.234,56 · 1,234.56 · 1 136,21 · "1.234,56 €" · "€1,234.56" · -150
+// Rechaza: abc · 1,2,3 · 12.34.56 · 6 000x · 1,234,5 · 1.234,565 · números de 10 o más cifras enteras
+function parseMoneyInput(raw) {
+  if (typeof raw !== 'string') return NaN;
+  let s = raw.replace(/ /g, ' ').trim().replace(/^€\s*/, '').replace(/\s*€$/, '').trim();
+  let neg = false;
+  if (s.startsWith('-')) { neg = true; s = s.slice(1).trim(); }
+  if (!s) return NaN;
+  let intPart, decPart = '';
+  const plain = s.match(/^(\d+)(?:[.,](\d{1,2}))?$/);
+  if (plain) { intPart = plain[1]; decPart = plain[2] || ''; }
+  else {
+    const g = s.match(/^(\d{1,3})((?:([., ])\d{3})(?:\3\d{3})*)(?:([.,])(\d{1,2}))?$/);
+    if (!g || (g[4] && g[4] === g[3])) return NaN;
+    intPart = g[1] + g[2].replace(/[., ]/g, '');
+    decPart = g[5] || '';
+  }
+  const n = Number(intPart + (decPart ? '.' + decPart : ''));
+  if (!Number.isFinite(n) || n >= 1e10) return NaN;
+  return neg ? -n : n;
+}
+
+// Sanea cualquier objeto "finance" (del almacenamiento o de un backup): lo no válido se descarta.
+function finSanitize(raw) {
+  const fin = finEmpty();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fin;
+  const ids = new Set(), names = new Set();
+  let linkedUsed = false;
+  (Array.isArray(raw.accounts) ? raw.accounts : []).forEach(a => {
+    if (!a || typeof a !== 'object') return;
+    const id = typeof a.id === 'string' ? a.id : '';
+    const name = typeof a.name === 'string' ? a.name.trim() : '';
+    if (!FIN_ID_RE.test(id) || ids.has(id)) return;
+    if (name.length < 1 || name.length > 40 || names.has(name.toLowerCase())) return;
+    if (!FIN_GROUPS.includes(a.group)) return;
+    const linked = a.linked === true && a.group === 'investments' && !linkedUsed;
+    if (linked) linkedUsed = true;
+    ids.add(id); names.add(name.toLowerCase());
+    fin.accounts.push({ id, name, group: a.group, linked });
+  });
+  const okAmount = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e10;
+  const months = raw.months && typeof raw.months === 'object' ? raw.months : {};
+  Object.keys(months).forEach(key => {
+    const src = months[key];
+    if (!FIN_MONTH_RE.test(key) || !src || typeof src !== 'object') return;
+    const out = {};
+    Object.keys(src).forEach(id => { if (ids.has(id) && okAmount(src[id])) out[id] = finCents(src[id]) / 100; });
+    if (Object.keys(out).length) fin.months[key] = out;
+  });
+  const totals = raw.historyTotals && typeof raw.historyTotals === 'object' ? raw.historyTotals : {};
+  Object.keys(totals).forEach(key => { if (FIN_MONTH_RE.test(key) && okAmount(totals[key])) fin.historyTotals[key] = finCents(totals[key]) / 100; });
+  const goalIds = new Set();
+  (Array.isArray(raw.goals) ? raw.goals : []).forEach(g => {
+    if (!g || typeof g !== 'object') return;
+    const id = typeof g.id === 'string' ? g.id : '';
+    const name = typeof g.name === 'string' ? g.name.trim() : '';
+    if (!FIN_ID_RE.test(id) || goalIds.has(id) || name.length < 1 || name.length > 60) return;
+    if (!Number.isInteger(g.year) || g.year < 2000 || g.year > 2100) return;
+    if (!okAmount(g.target) || g.target <= 0) return;
+    goalIds.add(id);
+    fin.goals.push({ id, name, year: g.year, target: finCents(g.target) / 100 });
+  });
+  const fx = raw.fx;
+  if (fx && typeof fx === 'object' && typeof fx.rate === 'number' && Number.isFinite(fx.rate) && fx.rate >= 0.5 && fx.rate <= 2
+      && finIsDate(fx.date) && finIsDate(fx.fetchedOn) && (fx.source === 'ecb' || fx.source === 'manual')) {
+    fin.fx = { rate: fx.rate, date: fx.date, fetchedOn: fx.fetchedOn, source: fx.source };
+  }
+  return fin;
+}
+// ═══ FINANCE-CALC-END ═══
+
+// ─── Almacenamiento de Finanzas (clave propia; nunca toca las claves de Trading) ───
+const FINANCE_KEY = 'tradelog_finance';
+function loadFinance() {
+  try {
+    const raw = localStorage.getItem(FINANCE_KEY);
+    if (!raw) return finEmpty();
+    return finSanitize(JSON.parse(raw));
+  } catch (e) {
+    console.error('Error leyendo Finanzas:', e);
+    return finEmpty();
+  }
+}
+function saveFinanceToStorage() {
+  try {
+    localStorage.setItem(FINANCE_KEY, JSON.stringify(finance));
+    return true;
+  } catch (e) {
+    console.error('Error guardando Finanzas:', e);
+    alert(i18n('storage_full_finance'));
+    return false;
+  }
+}
+
 let initialCapital = loadInitialCapital();
 let capitalEvents = loadCapitalEvents();
+let finance = loadFinance();
 let trades = loadTrades();
 let computedTrades = [];
 let editingId = null;
@@ -1204,6 +1470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Fallo migrando capturas antiguas a IndexedDB:', e);
   }).finally(() => {
     applyLanguage();
+    switchMainTab(mainTab, false);
   });
 });
 
@@ -1231,6 +1498,14 @@ function applyLanguage() {
   document.getElementById('btn-journal').textContent = '📖 ' + i18n('tab_journal');
   document.getElementById('btn-stats').textContent = '📊 ' + i18n('tab_stats');
   document.getElementById('btn-calendar').textContent = '📅 ' + i18n('tab_calendar');
+  document.getElementById('main-btn-finance').textContent = '💼 ' + i18n('main_tab_finance');
+  document.getElementById('main-btn-trading').textContent = '📈 ' + i18n('main_tab_trading');
+  document.getElementById('fin-btn-patrimony').textContent = '🏦 ' + i18n('fin_tab_patrimony');
+  document.getElementById('fin-label-patrimony').textContent = i18n('fin_row_patrimony');
+  document.getElementById('fin-label-liquidity').textContent = i18n('fin_card_liquidity');
+  document.getElementById('fin-label-increment').textContent = i18n('fin_card_increment');
+  document.getElementById('fin-year-prev').setAttribute('aria-label', i18n('fin_prev_year'));
+  document.getElementById('fin-year-next').setAttribute('aria-label', i18n('fin_next_year'));
   document.getElementById('h-operations').textContent = i18n('your_trades');
   document.getElementById('btn-new-trade').textContent = '+ ' + i18n('new_trade');
   document.getElementById('th-date').textContent = i18n('th_date');
@@ -1313,6 +1588,235 @@ function switchTab(tabId) {
   if (tabId === 'stats') { updateStats(); renderChart(); }
 }
 
+// ═══ FINANZAS · interfaz ═══
+let mainTab = (() => { try { return localStorage.getItem('tradelog_main_tab') === 'finance' ? 'finance' : 'trading'; } catch (e) { return 'trading'; } })();
+let financeTab = 'patrimony';
+let financeYear = Number(toDateStr(new Date()).slice(0, 4));
+const FIN_EMPTY_HTML = '<span class="fin-cell-empty">—</span>';
+
+function finCurrentMonthKey() { return toDateStr(new Date()).slice(0, 7); }   // fecha LOCAL, nunca toISOString()
+// "Marzo 2026"; dentro de una frase va en minúscula ("marzo 2026").
+function finMonthLabel(key, inSentence = false) {
+  const [y, m] = key.split('-').map(Number);
+  const name = MONTH_NAMES_FULL[lang][m - 1];
+  return `${inSentence ? name.toLowerCase() : name} ${y}`;
+}
+function finMonthName(key) { return MONTH_NAMES_FULL[lang][Number(key.slice(5, 7)) - 1].toLowerCase(); }
+
+// Formato € con separador de miles SIEMPRE y el mismo resultado en todos los navegadores.
+function fmtEur(n) {
+  const neg = n < 0;
+  const cents = Math.round(Math.abs(n) * 100);
+  const intStr = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const body = `${intStr},${String(cents % 100).padStart(2, '0')}`;
+  return `${neg ? '-' : ''}${body} €`;
+}
+function fmtEurSigned(n) { return (n > 0 ? '+' : '') + fmtEur(n); }
+function fmtPctFin(v, signed) { return (signed && v > 0 ? '+' : '') + fmt(v) + '%'; }   // mismo estilo que Trading: "+12,16%"
+
+function switchMainTab(tab, persist = true) {
+  mainTab = tab === 'finance' ? 'finance' : 'trading';
+  document.getElementById('area-finance').classList.toggle('active', mainTab === 'finance');
+  document.getElementById('area-trading').classList.toggle('active', mainTab === 'trading');
+  document.getElementById('main-btn-finance').classList.toggle('active', mainTab === 'finance');
+  document.getElementById('main-btn-trading').classList.toggle('active', mainTab === 'trading');
+  if (persist) { try { localStorage.setItem('tradelog_main_tab', mainTab); } catch (e) { console.error('Error guardando la pestaña principal:', e); } }
+  if (mainTab === 'finance') { renderFinance(); return; }
+  // Al volver a Trading, sus gráficos recuperan el ancho real (oculto medían 0).
+  if (document.getElementById('tab-stats').classList.contains('active')) { updateStats(); renderChart(); }
+  if (document.getElementById('tab-calendar').classList.contains('active')) renderCalendar();
+}
+
+function switchFinanceTab(tab) {
+  financeTab = tab;
+  document.querySelectorAll('.fin-tab-content').forEach(c => c.classList.toggle('active', c.id === 'fin-tab-' + tab));
+  document.querySelectorAll('.fin-tab-btn').forEach(b => b.classList.toggle('active', b.id === 'fin-btn-' + tab));
+  renderFinance();
+}
+
+function renderFinance() {
+  if (mainTab !== 'finance') return;
+  if (financeTab === 'patrimony') renderPatrimony();
+}
+
+// Cambia una copia, la sanea y la guarda; si el guardado falla, todo vuelve a como estaba.
+function finMutate(mutator) {
+  const previous = finance;
+  const next = JSON.parse(JSON.stringify(finance));
+  mutator(next);
+  finance = finSanitize(next);
+  if (!saveFinanceToStorage()) { finance = previous; renderFinance(); return false; }
+  renderFinance();
+  return true;
+}
+
+function finYearBounds(fin) {
+  const curY = Number(finCurrentMonthKey().slice(0, 4));
+  const ks = finDataMonths(fin);
+  return { minY: ks.length ? Math.min(curY, Number(ks[0].slice(0, 4))) : curY, maxY: curY };
+}
+function changeFinanceYear(delta) {
+  const b = finYearBounds(finance);
+  financeYear = Math.min(b.maxY, Math.max(b.minY, financeYear + delta));
+  renderPatrimony();
+}
+
+// Mes que "Empezar <mes>" crearía (copiando el último mes con desglose), o null.
+function finStartMonthTarget(fin) {
+  const latest = finLatestMonth(fin);
+  if (!latest || !finHasBreakdown(fin, latest)) return null;
+  const next = finNextMonthKey(latest);
+  if (next > finCurrentMonthKey() || finHasData(fin, next)) return null;
+  return { from: latest, to: next };
+}
+function startNextFinanceMonth() {
+  const t = finStartMonthTarget(finance);
+  if (!t) return;
+  if (finMutate(f => { f.months[t.to] = { ...f.months[t.from] }; })) { financeYear = Number(t.to.slice(0, 4)); renderFinance(); }
+}
+
+function finCellHtml(acc, key, cur) {
+  const m = finance.months[key];
+  const v = m && typeof m[acc.id] === 'number' ? m[acc.id] : null;
+  const text = v === null ? FIN_EMPTY_HTML : masked(fmtEur(v));
+  if (key > cur) return `<td class="fin-cell fin-cell--future" title="${escapeHtml(i18n('fin_future_hint'))}">${text}</td>`;
+  if (hideBalance) return `<td class="fin-cell" title="${escapeHtml(i18n('fin_hidden_edit_hint'))}">${text}</td>`;   // no se edita lo que no se ve
+  return `<td class="fin-cell fin-cell--editable" data-account="${acc.id}" data-month="${key}" title="${escapeHtml(i18n('fin_edit_hint'))}" onmousedown="finCellMouseDown(event, this)">${text}</td>`;
+}
+
+function renderPatrimony() {
+  const fin = finance;
+  const cur = finCurrentMonthKey();
+  const latest = finLatestMonth(fin);
+  const b = finYearBounds(fin);
+  financeYear = Math.min(b.maxY, Math.max(b.minY, financeYear));
+
+  const hasAnything = fin.accounts.length > 0 || Object.keys(fin.historyTotals).length > 0;
+  const emptyEl = document.getElementById('fin-empty');
+  emptyEl.style.display = hasAnything ? 'none' : 'block';
+  emptyEl.textContent = i18n('fin_empty');
+
+  // Tarjetas: último mes con datos
+  const val = (id, text, cls) => { const el = document.getElementById(id); el.textContent = text; if (cls) el.className = 'stat-value ' + cls; };
+  const sub = (id, text) => { document.getElementById(id).textContent = text; };
+  if (latest) {
+    const t = finMonthTotals(fin, latest);
+    val('fin-card-patrimony', masked(fmtEur(t.patrimony)));
+    sub('fin-card-patrimony-sub', finMonthLabel(latest));
+    const liq = finLiquidityPct(fin, latest);
+    val('fin-card-liquidity', liq === null ? '—' : fmtPctFin(liq, false));
+    sub('fin-card-liquidity-sub', t.breakdown ? i18n('fin_card_liquidity_sub', { amount: masked(fmtEur(t.liquidity)) }) : '—');
+    const inc = finIncrement(fin, latest);
+    if (inc && inc.pct !== null) val('fin-card-increment', fmtPctFin(inc.pct, true), inc.pct > 0 ? 'positive' : (inc.pct < 0 ? 'negative' : 'neutral'));
+    else val('fin-card-increment', '—', 'neutral');
+    sub('fin-card-increment-sub', inc ? i18n('fin_card_increment_sub', { amount: masked(fmtEurSigned(inc.delta)), month: finMonthLabel(finPrevMonthKey(latest), true) }) : '—');
+  } else {
+    val('fin-card-patrimony', '—'); sub('fin-card-patrimony-sub', '—');
+    val('fin-card-liquidity', '—'); sub('fin-card-liquidity-sub', '—');
+    val('fin-card-increment', '—', 'neutral'); sub('fin-card-increment-sub', '—');
+  }
+
+  // Año y "Empezar <mes>"
+  document.getElementById('fin-year-label').textContent = String(financeYear);
+  document.getElementById('fin-year-prev').disabled = financeYear <= b.minY;
+  document.getElementById('fin-year-next').disabled = financeYear >= b.maxY;
+  const startBtn = document.getElementById('fin-start-month');
+  const target = finStartMonthTarget(fin);
+  startBtn.style.display = target ? '' : 'none';
+  if (target) {
+    startBtn.textContent = '＋ ' + i18n('fin_start_month', { month: finMonthName(target.to) });
+    startBtn.title = i18n('fin_start_month_hint', { from: finMonthLabel(target.from, true) });
+  }
+
+  // Tabla del año
+  const months = Array.from({ length: 12 }, (_, i) => finMonthKey(financeYear, i));
+  document.getElementById('fin-table-head').innerHTML = `<tr><th class="fin-col-account">${i18n('fin_col_account')}</th>`
+    + months.map((k, i) => `<th class="${k === cur ? 'fin-col-current' : ''}">${MONTH_NAMES_SHORT[lang][i]}</th>`).join('') + '</tr>';
+  let rows = '';
+  FIN_GROUPS.forEach(g => {
+    const label = i18n('fin_group_' + g);
+    rows += `<tr class="fin-group-row" data-group="${g}"><td colspan="13">${label}</td></tr>`;
+    const accs = fin.accounts.filter(a => a.group === g);
+    if (!accs.length) rows += `<tr class="fin-account-row--none"><td class="fin-col-account fin-cell-empty">${i18n('fin_no_group_accounts')}</td>${months.map(() => '<td></td>').join('')}</tr>`;
+    accs.forEach(a => {
+      rows += `<tr class="fin-account-row" data-account="${a.id}"><td class="fin-col-account">${escapeHtml(a.name)}</td>${months.map(k => finCellHtml(a, k, cur)).join('')}</tr>`;
+    });
+    rows += `<tr class="fin-total-row" data-group="${g}"><td class="fin-col-account">${escapeHtml(i18n('fin_total_of', { group: label }))}</td>`
+      + months.map(k => { const t = finMonthTotals(fin, k); return `<td>${t && t.breakdown ? masked(fmtEur(t[g])) : FIN_EMPTY_HTML}</td>`; }).join('') + '</tr>';
+  });
+  rows += `<tr class="fin-patrimony-row"><td class="fin-col-account">${i18n('fin_row_patrimony')}</td>` + months.map(k => {
+    const t = finMonthTotals(fin, k);
+    if (!t) return `<td>${FIN_EMPTY_HTML}</td>`;
+    return `<td${t.breakdown ? '' : ` title="${escapeHtml(i18n('fin_history_total_hint'))}"`}>${masked(fmtEur(t.patrimony))}</td>`;
+  }).join('') + '</tr>';
+  rows += `<tr class="fin-increment-row"><td class="fin-col-account">${i18n('fin_row_increment')}</td>` + months.map(k => {
+    const inc = finIncrement(fin, k);
+    if (!inc || inc.pct === null) return `<td>${FIN_EMPTY_HTML}</td>`;
+    return `<td class="${inc.pct > 0 ? 'positive' : (inc.pct < 0 ? 'negative' : '')}">${fmtPctFin(inc.pct, true)}</td>`;
+  }).join('') + '</tr>';
+  document.getElementById('fin-table-body').innerHTML = rows;
+}
+
+// Edición de una celda: Enter o salir guarda, Escape cancela, vacío borra.
+// Se abre con el botón del ratón pulsado (no al soltarlo): así, si hay otra celda en edición, se guarda
+// sin perder el clic (al repintar la tabla el navegador descartaría un "clic" que ya estaba en curso).
+let finActiveEdit = null;   // edición en curso: { input, commit }
+function finCellMouseDown(e, td) {
+  if (e.button !== 0 || td.querySelector('input')) return;   // pulsar dentro del campo: comportamiento normal
+  e.preventDefault();                                          // evita que el navegador quite el foco al campo recién abierto
+  startFinanceCellEdit(td);
+}
+function finValueForEdit(v) { if (v === null) return ''; return v.toFixed(2).replace('.', ','); }
+function startFinanceCellEdit(td) {
+  if (td.querySelector('input')) return;
+  const accountId = td.dataset.account, key = td.dataset.month;
+  if (finActiveEdit && !finActiveEdit.input.isConnected) finActiveEdit = null;   // la tabla se repintó y el campo ya no existe
+  if (finActiveEdit) {
+    // Otra celda en edición: se guarda primero. Si no es válida, se queda abierta y no se cambia de celda.
+    if (!finActiveEdit.commit()) return;
+    td = document.querySelector(`td[data-account="${accountId}"][data-month="${key}"]`);   // la tabla se ha repintado
+    if (!td) return;
+  }
+  const m = finance.months[key];
+  const v = m && typeof m[accountId] === 'number' ? m[accountId] : null;
+  td.innerHTML = `<input class="fin-cell-input" type="text" inputmode="decimal" autocomplete="off" value="${finValueForEdit(v)}">`;
+  const input = td.querySelector('input');
+  const errorEl = document.getElementById('fin-edit-error');
+  let done = false;
+  const release = () => { done = true; if (finActiveEdit && finActiveEdit.input === input) finActiveEdit = null; };
+  const commit = () => {                       // true = guardado o borrado; false = no válido (no se guarda nada)
+    const raw = input.value;
+    let next = null;
+    if (raw.trim() !== '') {
+      next = parseMoneyInput(raw);
+      if (Number.isNaN(next)) {
+        input.classList.add('fin-cell-input--error');
+        errorEl.textContent = i18n('fin_invalid_amount', { value: raw.trim() });
+        return false;
+      }
+    }
+    release();
+    errorEl.textContent = '';
+    finMutate(f => {
+      const mm = f.months[key] || (f.months[key] = {});
+      if (next === null) delete mm[accountId]; else mm[accountId] = next;
+      if (!Object.keys(mm).length) delete f.months[key];
+    });
+    return true;
+  };
+  finActiveEdit = { input, commit };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); if (!done) commit(); }
+    else if (e.key === 'Escape') { e.preventDefault(); release(); errorEl.textContent = ''; renderPatrimony(); }
+  });
+  input.addEventListener('blur', () => {
+    if (done) return;
+    if (!commit()) { release(); renderPatrimony(); }   // no válido al salir: se conserva el valor anterior y el mensaje sigue visible
+  });
+  input.focus();
+  input.select();
+}
+
 function refreshApp() {
   let running = initialCapital;
   let chronoTrades = [...trades].sort((a,b) => new Date(a.date) - new Date(b.date));
@@ -1329,6 +1833,7 @@ function refreshApp() {
   if(document.getElementById('tab-stats').classList.contains('active')){ updateStats(); renderChart(); }
   if(document.getElementById('tab-calendar').classList.contains('active')) renderCalendar();
   renderCapitalEventsList();
+  renderFinance();
 }
 
 function updateSetupOptions() {
